@@ -4,7 +4,7 @@ import { SHADOW, SOFT, f, between, furry, hairs, linear, radial, shine, startRan
 export type OtterFace = 'calm' | 'wave' | 'wow' | 'think';
 export type WolfFace = 'sly' | 'puff' | 'sorry' | 'happy';
 export type PigFace = 'happy' | 'worried';
-export type PigKind = 'straw' | 'wood' | 'brick';
+export type PigKind = 'straw' | 'wood' | 'brick' | 'mama';
 /** `step`: which foot is lifted while walking. */
 export interface Pose { blink?: boolean; step?: 0 | 1 | 2 }
 
@@ -120,11 +120,12 @@ const PIGS = {
   straw: { skin: ['#ffe0d6', '#f4ab9f', '#c8736e'], cloth: ['#ffe9a6', '#e9b949', '#a87524'], seam: '#8f611c' },
   wood: { skin: ['#ffd5cb', '#ee9c92', '#bd6763'], cloth: ['#a9cf7c', '#699c4a', '#3d6a33'], seam: '#dcefb5' },
   brick: { skin: ['#ffe6da', '#f2b5a4', '#c67f73'], cloth: ['#7fb0d8', '#467fb0', '#2a5380'], seam: '#f4d08a' },
+  mama: { skin: ['#ffe3da', '#f3aea2', '#c4756e'], cloth: ['#e9a3b8', '#c96f8e', '#8e4463'], seam: '#ffe9ee' },
 } as const;
 
 /** 240 x 300, feet at y = 288. */
 export function pig(kind: PigKind, face: PigFace, { blink, step }: Pose = {}): string {
-  startRandom(kind === 'straw' ? 31 : kind === 'wood' ? 37 : 41);
+  startRandom({ straw: 31, wood: 37, brick: 41, mama: 43 }[kind]);
   const { skin, cloth, seam } = PIGS[kind];
   const line = '#7a3b3d';
   const worried = face === 'worried';
@@ -145,6 +146,7 @@ export function pig(kind: PigKind, face: PigFace, { blink, step }: Pose = {}): s
     straw: `<path d="M60 206q60 -20 120 0q8 62 -24 70q-36 8 -72 0q-32 -8 -24 -70z" fill="url(#cloth)"/><path d="M60 214q60 20 120 0M62 238q58 20 116 0M74 260q46 14 92 0" stroke="#fff3cf" stroke-width="6" fill="none" opacity=".75"/><path d="M120 184v88" stroke="${seam}" stroke-width="2" opacity=".6"/><circle cx="120" cy="206" r="4.4" fill="#8a4f24"/><circle cx="120" cy="230" r="4.4" fill="#8a4f24"/><circle cx="120" cy="253" r="4.4" fill="#8a4f24"/>`,
     wood: `<path d="M60 210q60 22 120 0q8 58 -24 66q-36 8 -72 0q-32 -8 -24 -66z" fill="url(#cloth)"/><path d="M88 182l-8 36M152 182l8 36" stroke="#5c8f42" stroke-width="13" stroke-linecap="round"/><path d="M92 210h56v34q-28 10 -56 0z" fill="#7fb05a" stroke="${seam}" stroke-width="2" stroke-dasharray="5 4"/><circle cx="82" cy="216" r="5" fill="#f3cf6b"/><circle cx="158" cy="216" r="5" fill="#f3cf6b"/><path d="M112 228q8 -12 18 -10q0 12 -18 10z" fill="#dcefb5"/>`,
     brick: `<path d="M60 206q60 20 120 0q8 62 -24 70q-36 8 -72 0q-32 -8 -24 -70z" fill="url(#cloth)"/><path d="M88 180l-6 34M152 180l6 34" stroke="#3a6d9b" stroke-width="13" stroke-linecap="round"/><path d="M90 206h60v40q-30 10 -60 0z" fill="#5a91bf" stroke="${seam}" stroke-width="2" stroke-dasharray="5 4"/><path d="M128 208v-16" stroke="#e9b949" stroke-width="5"/><path d="M128 192l3 -8l-6 0z" fill="#4a2526"/><path d="M100 222h40v16q-20 6 -40 0z" fill="#467fb0" stroke="${seam}" stroke-width="1.6"/><circle cx="83" cy="212" r="5" fill="#f3cf6b"/><circle cx="157" cy="212" r="5" fill="#f3cf6b"/>`,
+    mama: `<path d="M60 206q60 -20 120 0q14 66 -14 72q-46 9 -92 0q-28 -6 -14 -72z" fill="url(#cloth)"/><path d="M88 200q32 12 64 0q12 40 4 66q-36 10 -72 0q-8 -26 4 -66z" fill="#fff6e6" stroke="${seam}" stroke-width="2"/><path d="M120 236c-14 -12 -5 -20 0 -12c5 -8 14 0 0 12z" fill="#e8657f"/>`,
   }[kind];
   const hat = {
     straw: `<path d="M34 62q86 -30 172 0q-20 20 -86 20q-66 0 -86 -20z" fill="url(#hat)"/><path d="M76 58q4 -44 44 -46q40 2 44 46q-44 12 -88 0z" fill="url(#hat)"/><path d="M76 50q44 14 88 0v11q-44 14 -88 0z" fill="#c4533f"/>
@@ -152,6 +154,7 @@ export function pig(kind: PigKind, face: PigFace, { blink, step }: Pose = {}): s
       ${strokes(130, ['#a9762a', '#fff0b4', '#c9922f'], 1.5, 0.7, () => { const x = between(46, 194); return `M${f(x)} ${f(between(66, 74) - Math.abs(x - 120) * 0.05)}l${f((x - 120) / 7)} ${f(between(1, 4))}`; })}<path d="M34 62q-9 1 -11 -5M206 62q8 3 12 -3M194 68q6 5 11 3" stroke="#c9922f" stroke-width="2" fill="none"/>`,
     wood: '<path d="M42 82q78 -44 156 0l3 14q-80 -44 -162 0z" fill="#4f8a3c"/><path d="M44 86q76 -40 152 0" stroke="#dcefb5" stroke-width="2.4" stroke-dasharray="6 5" fill="none"/><path d="M178 72q8 -36 40 -34q-2 34 -40 34z" fill="#7dbb52"/><path d="M180 70q16 -10 30 -26" stroke="#3d6a33" stroke-width="2.4" fill="none"/><path d="M174 74q-20 -20 -8 -38q20 12 8 38z" fill="#5f9f43"/>',
     brick: '<path d="M54 70q2 -56 66 -58q64 2 66 58q-66 20 -132 0z" fill="url(#hat)"/><path d="M108 13q12 -5 24 0l4 60q-16 4 -32 0z" fill="#f08a62"/><path d="M40 70q80 24 160 0q6 10 -4 14q-76 22 -152 0q-10 -4 -4 -14z" fill="#b5432f"/><path d="M68 54q6 -28 32 -34" stroke="#ffd2b0" stroke-width="6" stroke-linecap="round" fill="none" opacity=".8" filter="url(#soft2)"/>',
+    mama: `<path d="M50 72q70 -46 140 0q-12 -50 -70 -52q-58 2 -70 52z" fill="#fff6e6"/><path d="M50 72q70 -46 140 0" stroke="#c96f8e" stroke-width="6" fill="none"/>${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="168" cy="32" rx="7" ry="11" fill="#f28ba6" transform="rotate(${a} 168 43)"/>`).join('')}<circle cx="168" cy="43" r="6.5" fill="#f5c542"/>`,
   }[kind];
   return `<defs>${COMMON}${radial('skin', stop(0, skin[0]) + stop(0.6, skin[1]) + stop(1, skin[2]))}${linear('cloth', stop(0, cloth[0]) + stop(0.55, cloth[1]) + stop(1, cloth[2]))}
     ${linear('hat', kind === 'brick' ? stop(0, '#f4865c') + stop(1, '#b5432f') : stop(0, '#f8dd8c') + stop(1, '#c08a34'))}${linear('hoof', stop(0, '#a8605f') + stop(1, '#6d3a3b'))}

@@ -18,6 +18,8 @@ export const stickerList = (): { id: Sticker; art: string; name: string; how: st
   { id: 'wood', art: 'house-wood', name: t('木头房', 'Wooden house'), how: t('帮跳跳盖房子', 'Help Hoppy build') },
   { id: 'brick', art: 'house-brick', name: t('砖头房', 'Brick house'), how: t('帮稳稳盖房子', 'Help Steady build') },
   { id: 'wolf', art: 'wolf', name: t('新朋友', 'New Friend'), how: t('听完整个故事', 'Finish the story') },
+  { id: 'home', art: 'house-home', name: t('大家的家', 'A home from everyone'), how: t('给大灰狼盖新家', 'Build the wolf a home') },
+  { id: 'duck', art: 'duck', name: t('鸭子一家', 'Duck family'), how: t('找到 3 只小鸭子', 'Find 3 ducklings') },
   { id: 'candy', art: 'candy', name: t('糖果大王', 'Candy Champion'), how: t('找到 12 颗糖果', 'Find 12 candies') },
 ];
 
@@ -31,7 +33,7 @@ export function modal(title: string, ...children: (Node | string | null)[]) {
 
 // ---------- In the game ----------
 
-export interface HudActions { replay: () => void; leave: () => void; exportCode: () => Promise<string> }
+export interface HudActions { hint: () => void; replay: () => void; leave: () => void; exportCode: () => Promise<string> }
 
 const cloudText = (s: SyncStatus): string => ({
   saving: t('正在存到云端……', 'Saving to the cloud...'), saved: t('已存到云端', 'Saved to the cloud'), offline: t('没有网络，先存在这台设备', 'No internet: saved on this device for now'),
@@ -53,7 +55,7 @@ export class Hud {
     this.saved.textContent = this.account.cloud ? cloudText(this.cloudStatus) : t('已自动保存', 'Saved');
     const sound = button(soundOn() ? t('声音：开', 'Sound: on') : t('声音：关', 'Sound: off'), () => { sound.textContent = toggleSound() ? t('声音：开', 'Sound: on') : t('声音：关', 'Sound: off'); }, 'chip');
     this.el = h('div', { className: 'hud' },
-      h('div', { className: 'task', role: 'status' }, this.icon, this.task),
+      h('button', { type: 'button', className: 'task', title: t('叫小鸟来带路', 'Call the bird to show the way'), onclick: () => { sfx.tap(); this.actions.hint(); } }, this.icon, h('span', { role: 'status' }, this.task)),
       h('div', { className: 'side' },
         h('span', { className: 'chip candy' }, pic('candy'), this.candy), sound,
         button(t('贴纸', 'Stickers'), () => this.stickers(), 'chip'), button(t('菜单', 'Menu'), () => this.menu(), 'chip')),
@@ -67,7 +69,7 @@ export class Hud {
     const o = objective(s);
     this.task.textContent = o.need ? `${o.text}  ${o.have} / ${o.need}` : o.text;
     const q = currentQuest(s);
-    this.icon.src = artUrl(q ? (s.phase === 'gather' ? q.material : `pig-${q.material}`) : s.chapter === 3 ? 'pig-brick' : 'candy');
+    this.icon.src = artUrl(q ? (s.phase === 'gather' ? q.material : `pig-${q.material}`) : s.chapter === 3 ? 'pig-brick' : s.chapter === 4 ? 'wolf' : s.found.includes('nest-0') ? 'candy' : 'duckling');
     this.candy.textContent = `${s.candies.length} / ${CANDY_TOTAL}`;
     if (!this.account.cloud) this.flash();
   }
@@ -153,24 +155,6 @@ export function choose<T extends string>(question: string, options: { id: T; art
   return new Promise((done) => {
     const m = modal(question, h('div', { className: 'choices' }, ...options.map((o) =>
       h('button', { type: 'button', className: 'choice', onclick: () => { sfx.tap(); hush(); m.close(); done(o.id); } }, pic(o.art), o.label))));
-  });
-}
-
-/** Tap a big button a few times. There is no time limit and no way to lose. */
-export function pushDoor(times: number): Promise<void> {
-  speak(t('大灰狼在吹气，快点按钮，帮小猪顶住门！', 'The wolf is blowing! Tap the button fast and help the pigs hold the door!'));
-  return new Promise((done) => {
-    let n = 0;
-    const bar = h('progress', { max: times, value: 0, ariaLabel: t('顶门的力气', 'Strength at the door') });
-    const push = h('button', { type: 'button', className: 'btn push' }, t('顶住！', 'Push!'));
-    const box = h('div', { className: 'talk push-box' }, h('p', { className: 'say' }, t('快点按钮，帮小猪顶住门！', 'Tap the button fast and hold the door!')), bar, push);
-    push.onclick = () => {
-      sfx.place();
-      bar.value = ++n;
-      if (n >= times) { push.onclick = null; hush(); box.remove(); done(); }
-    };
-    root().append(box);
-    push.focus();
   });
 }
 

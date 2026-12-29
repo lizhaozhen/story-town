@@ -4,7 +4,8 @@ English | [中文](README.zh-CN.md)
 
 A small browser game for young children. An otter walks around a town, helps three pigs find materials, builds their houses, and faces the big bad wolf. The game can be played in Chinese or English. The story is a traditional folk tale; all pictures, dialogue and sounds here are original.
 
-- Tasks with a guide arrow, 20 candies, 5 stickers, no way to lose
+- A picture-book story with a small riddle, a different game in every chapter, a side quest, 20 candies, 7 stickers, no way to lose
+- No arrows: bubbles show who is waiting, and a little bird shows the way
 - Up to 6 player accounts on one device, each with its own automatic save
 - Optional cloud saves: each player has a name and password and can go on playing on any computer ([not connected yet](docs/cloud-setup.md))
 - Chinese and English, for text and voice; switch on the title screen or in the menu

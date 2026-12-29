@@ -1,9 +1,8 @@
 import Phaser from 'phaser';
-import type { Material } from '../core/story';
 import { t } from '../core/i18n';
 import { hint } from '../ui/ui';
 import { sfx } from '../ui/sound';
-import { ART_SCALE, HOUSE, houseParts, type HousePart } from './art';
+import { ART_SCALE, HOUSE, houseParts, type HousePart, type Look } from './art';
 
 interface Piece { part: HousePart; img: Phaser.GameObjects.Image; ghost: Phaser.GameObjects.Image; placed: boolean; index: number }
 
@@ -11,7 +10,7 @@ interface Piece { part: HousePart; img: Phaser.GameObjects.Image; ghost: Phaser.
 export class BuildScene extends Phaser.Scene {
   private pieces: Piece[] = [];
   private view!: Phaser.GameObjects.Image;
-  private material!: Material;
+  private material!: Look;
   private done!: () => void;
   private unit = 1;
   private house = { x: 0, y: 0, k: 1 };
@@ -19,7 +18,7 @@ export class BuildScene extends Phaser.Scene {
 
   constructor() { super('Build'); }
 
-  init(data: { material: Material; done: () => void }) {
+  init(data: { material: Look; done: () => void }) {
     this.material = data.material;
     this.done = data.done;
     this.finished = false;

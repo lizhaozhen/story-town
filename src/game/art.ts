@@ -6,8 +6,9 @@ import type { Material } from '../core/story';
 import * as C from './pictures/characters';
 import * as H from './pictures/houses';
 import * as N from './pictures/nature';
+import * as P from './pictures/props';
 
-export { HOUSE, houseParts, type HousePart } from './pictures/houses';
+export { HOUSE, houseParts, type HousePart, type Look } from './pictures/houses';
 
 /** w and h: size on the map. svg: made when it is first needed. `scale`: pixels per map pixel. */
 export interface Art { w: number; h: number; svg: () => string; scale: number }
@@ -24,10 +25,16 @@ const art = (w: number, h: number, boxW: number, boxH: number, body: () => strin
 
 export const ART: Record<string, Art> = {
   'house-straw': art(360, 340, 360, 340, () => H.house('straw')), 'house-wood': art(360, 340, 360, 340, () => H.house('wood')), 'house-brick': art(360, 340, 360, 340, () => H.house('brick')),
+  'house-home': art(360, 340, 360, 340, () => H.house('home')),
+  tent: art(300, 225, 360, 270, P.tent), leaves: art(92, 69, 120, 90, P.leaves), leaf: art(20, 20, 40, 40, P.leaf), paper: art(54, 43, 80, 64, P.paper), letter: art(120, 90, 160, 120, P.letter),
+  bird: art(66, 55, 120, 100, () => P.bird(true)), 'bird-down': art(66, 55, 120, 100, () => P.bird(false)), butterfly: art(40, 32, 80, 64, P.butterfly),
+  duck: art(110, 89, 160, 130, P.duck), duckling: art(50, 50, 80, 80, P.duckling), hedgehog: art(66, 53, 100, 80, P.hedgehog), frog: art(62, 50, 100, 80, P.frog),
+  pot: art(200, 170, 200, 170, P.pot), shutter: art(80, 80, 120, 120, P.shutter), apple: art(24, 26, 40, 42, P.apple),
+  'pig-mama': art(100, 125, 240, 300, () => C.pig('mama', 'happy')),
   'pile-straw': art(300, 130, 300, 130, () => H.pile('straw')), 'pile-wood': art(300, 130, 300, 130, () => H.pile('wood')),
   plot: art(320, 110, 640, 220, N.plot),
   straw: art(64, 64, 128, 128, N.strawBundle), wood: art(72, 52, 144, 104, N.woodLog), brick: art(68, 52, 136, 104, N.brickBlock), candy: art(64, 44, 128, 88, N.candy),
-  bush: art(100, 65, 160, 104, N.bush), arrow: art(56, 56, 112, 112, N.arrow), puff: art(60, 60, 120, 120, N.puff), heart: art(52, 48, 104, 96, N.heart),
+  bush: art(100, 65, 160, 104, N.bush), puff: art(60, 60, 120, 120, N.puff), heart: art(52, 48, 104, 96, N.heart),
   glow: art(90, 90, 120, 120, N.glow, 1), shade: art(400, 160, 400, 160, N.cloudShade, 1),
   grass: art(GRASS_SIZE, GRASS_SIZE, GRASS_SIZE, GRASS_SIZE, () => N.grass(GRASS_SIZE)),
   ground: art(N.GROUND.w, N.GROUND.h, N.GROUND.w, N.GROUND.h, N.ground, GROUND_SCALE),
@@ -35,7 +42,12 @@ export const ART: Record<string, Art> = {
 };
 [0, 1, 2].forEach((i) => { ART[`tree-${i}`] = art(148, 200, 200, 270, () => N.tree(i)); });
 N.FLOWERS.forEach((c, i) => { ART[`flower-${i}`] = art(30, 38, 48, 60, () => N.flower(c)); });
-for (const m of ['straw', 'wood', 'brick'] as const) for (const p of H.houseParts(m)) ART[`part-${m}-${p.key}`] = art(p.w, p.h, p.w, p.h, () => H.housePart(m, p));
+P.BUBBLES.forEach((b) => { ART[`bubble-${b}`] = art(58, 64, 100, 110, () => P.bubble(b)); });
+[1, 2, 3].forEach((n) => { ART[`drawing-${n}`] = art(360, 220, 360, 220, () => P.drawing(n)); });
+for (const [k, draw] of Object.entries(P.FOOD)) ART[k] = art(70, 70, 100, 100, draw);
+for (const k of Object.keys(P.TILES) as (keyof typeof P.TILES)[]) ART[`tile-${k}`] = art(88, 64, 110, 80, () => P.tile(k));
+for (const [m, box, draw] of [['straw', '0 0 128 128', N.strawBundle], ['wood', '0 -20 144 144', N.woodLog], ['brick', '0 -16 136 136', N.brickBlock]] as const) ART[`sign-${m}`] = art(77, 105, 110, 150, () => P.sign(`${box}">${draw()}`));
+for (const m of ['straw', 'wood', 'brick', 'home'] as const) for (const p of H.houseParts(m)) ART[`part-${m}-${p.key}`] = art(p.w, p.h, p.w, p.h, () => H.housePart(m, p));
 
 /** Faces seen on the map also close their eyes and walk: `otter`, `otter-blink`, `otter-step1`, `otter-step2`. */
 function character(key: string, w: number, h: number, boxW: number, boxH: number, draw: (pose: C.Pose) => string, moves = true) {

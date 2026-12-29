@@ -74,8 +74,24 @@ button:disabled { opacity: .55; cursor: default; }
   display: flex; align-items: center; gap: 18px; padding: 16px 20px; border-radius: 26px; background: var(--paper); box-shadow: var(--lift); cursor: pointer; }
 .talk img { height: 168px; margin: -64px 0 -4px; max-width: 26%; object-fit: contain; } .talk > div { flex: 1; } .talk strong { color: var(--orange); }
 .say { font-size: 23px; line-height: 1.45; }
-.push-box { flex-direction: column; gap: 10px; cursor: default; }
-.push { font-size: 28px; min-height: 76px; min-width: 200px; } progress { width: 100%; height: 22px; accent-color: var(--orange); }
+button.task { pointer-events: auto; text-align: left; }
+.card:has(.book-scene) { width: min(760px, 100%); }
+.book-scene { position: relative; display: flex; align-items: end; justify-content: center; gap: 2%; height: clamp(170px, 42vh, 340px); padding: 0 12px 12px; overflow: hidden; border-radius: 18px; }
+.book-back { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 70%; }
+.book-scene > :not(.book-back) { position: relative; min-width: 0; max-height: 62%; max-width: 24%; object-fit: contain; } .book-scene > .wide { max-height: 92%; max-width: 62%; }
+.book .say { min-height: 3em; margin-top: 14px; }
+.pattern { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; margin: 6px 0 20px; } .pattern img, .gap { width: clamp(52px, 12vw, 76px); }
+.gap { display: grid; place-items: center; aspect-ratio: 11 / 8; border: 3px dashed var(--orange); border-radius: 10px; font-size: 26px; font-weight: 700; color: var(--orange); }
+.choice.small { width: 112px; font-size: 17px; } .choice.small img { height: 58px; }
+.windy { position: relative; width: min(360px, 78vw); margin: 0 auto 10px; } .windy > img { width: 100%; display: block; }
+.hole { position: absolute; width: 27%; padding: 0; border: 0; background: none; transform: translate(-50%, -50%); animation: flap .5s ease-in-out infinite alternate; } .hole[hidden] { display: none; } .hole img { width: 100%; display: block; }
+.hole-0 { left: 25%; top: 62.4%; } .hole-1 { left: 75%; top: 62.4%; } .hole-2 { left: 50%; top: 72%; width: 32%; }
+.pot { position: relative; width: 200px; margin: 0 auto 12px; } .pot > img:first-child { width: 100%; display: block; } .drop { position: absolute; left: 50%; top: -40px; width: 64px; margin-left: -32px; animation: plop .7s ease-in forwards; }
+.wobble { animation: wobble .35s; }
+@keyframes flap { to { transform: translate(-50%, -50%) rotate(5deg) scale(1.06); } }
+@keyframes plop { to { transform: translateY(74px) scale(.5); opacity: 0; } }
+@keyframes wobble { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+progress { width: 100%; height: 22px; accent-color: var(--orange); }
 .choices { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .choice { width: 170px; padding: 14px; border: 3px solid var(--line); border-radius: 20px; background: linear-gradient(#fff, #fff3d8); font-size: 20px; font-weight: 700; display: grid; justify-items: center; gap: 8px; }
 .choice img { height: 100px; max-width: 100%; object-fit: contain; }
@@ -92,7 +108,7 @@ figure.got { border-style: solid; background: #fff; font-weight: 700; } figure.g
 @media (max-width: 560px) {
   .talk { flex-wrap: wrap; gap: 10px; } .talk img { height: 104px; margin-top: -40px; } .talk > .btn { width: 100%; } .say { font-size: 20px; }
   .toast { top: 136px; font-size: 18px; }
-  .choice { width: 130px; padding: 10px; } .choice img { height: 74px; } .task { width: 100%; font-size: 18px; } .chip { padding: 4px 12px; font-size: 16px; }
+  .choice { width: 130px; padding: 10px; } .choice img { height: 74px; } .task { width: 100%; font-size: 18px; } .chip { padding: 4px 9px; font-size: 14px; }
 }
 @media (max-height: 480px) { .talk img { height: 104px; margin-top: -30px; } .say { font-size: 19px; } .card { padding: 14px; } .choice img { height: 60px; } }
-@media (prefers-reduced-motion: reduce) { .toast, .talk img.speak { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .toast, .talk img.speak, .hole, .wobble { animation: none; } }

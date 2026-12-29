@@ -14,6 +14,8 @@ English | [中文](decisions.zh-CN.md)
 | Both languages next to each other in the code | A translation library or files | One small helper; a missing translation is found by a test |
 | Pictures drawn in code | Image files | No downloads, sharp on tablets, easy to recolour. Fur, straw and grass are drawn as many small strokes from a fixed random start, so they look the same every time |
 | Map positions in a TypeScript file | Tiled editor | One small map does not need an editor |
+| Bubbles and a bird instead of arrows (asked for by the parent) | Arrows; a small map | The child looks at the town and the characters, and still gets help when stuck |
+| Small games without losing or time limits | Points, lives, timers | Young children can try again calmly |
 | HTML for text and forms | Drawing them in Phaser | Better input, focus and accessibility |
 | Browser speech for now | macOS system voices; an open model such as Qwen3-TTS | The macOS licences found (older versions) allow system voices only for personal, non-commercial use, not for sharing. Qwen3-TTS (Apache 2.0) would be suitable; its 3.1 GB download was put off by the parent |
 

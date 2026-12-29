@@ -48,11 +48,14 @@ flowchart LR
 | [supabase](../supabase) | 数据库脚本和云函数 |
 | [scripts](../scripts) | `dev:cloud` 和 `check:cloud` |
 | [src/game/art.ts](../src/game/art.ts) | 全部图片的名字和尺寸清单；渲染成 canvas |
-| [src/game/pictures](../src/game/pictures) | SVG 画面：`characters`（角色）、`houses`（房子）、`nature`（植物、物品、地面、标题背景）和 `brush`（毛发、稻草、草叶、光影） |
+| [src/game/pictures](../src/game/pictures) | SVG 画面：`characters`（角色）、`houses`（房子）、`nature`（植物、物品、地面、标题背景）、`props`（小动物、信、画、帐篷、食物、气泡）和 `brush`（毛发、稻草、草叶、光影） |
 | [src/game/layout.ts](../src/game/layout.ts) | 房子、材料、糖果、景物的位置 |
-| [src/game/WorldScene.ts](../src/game/WorldScene.ts) | 地图、移动、捡东西、小猪、大灰狼结局 |
+| [src/game/WorldScene.ts](../src/game/WorldScene.ts) | 地图、移动、捡东西、所有剧情 |
+| [src/game/Guide.ts](../src/game/Guide.ts) | 等待的朋友头上的气泡，和带路的小鸟 |
+| [src/game/Ducks.ts](../src/game/Ducks.ts) | 鸭妈妈和跟着小水獭走的小鸭子 |
 | [src/game/BuildScene.ts](../src/game/BuildScene.ts) | 盖房子界面 |
 | [src/ui/ui.ts](../src/ui/ui.ts) | HTML 界面：任务栏、对话、菜单 |
+| [src/ui/games.ts](../src/ui/games.ts) | 绘本页面和小游戏：砖头图案、关门窗、煮汤 |
 | [src/ui/accounts.ts](../src/ui/accounts.ts) | 标题页：创建、登录、找回、管理玩家 |
 | [src/ui/sound.ts](../src/ui/sound.ts) | 合成音效和浏览器语音 |
 | [src/ui/dom.ts](../src/ui/dom.ts) | 创建元素的小工具 |

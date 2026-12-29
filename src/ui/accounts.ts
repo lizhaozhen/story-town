@@ -3,7 +3,7 @@ import type { Cloud, LoggedIn } from '../cloud/cloud';
 import { MIN_PASSWORD, suggestPassword } from '../cloud/password';
 import { AVATARS, AccountError, MAX_ACCOUNTS, MAX_NAME, cleanName, type Account, type AccountStore, type Avatar } from '../core/accounts';
 import { t } from '../core/i18n';
-import { newSave } from '../core/story';
+import { STICKERS, newSave } from '../core/story';
 import { CloudError } from '../core/sync';
 import { h } from './dom';
 import { otherLanguage, switchLanguage } from './language';
@@ -100,7 +100,7 @@ export async function showAccounts(ctx: Accounts): Promise<void> {
   };
   const tiles = accounts.map((a) => h('div', { className: 'player' },
     h('button', { type: 'button', className: 'player-main', onclick: () => { sfx.tap(); open(a); } },
-      pic(a.avatar), h('strong', {}, a.name), h('small', {}, t(`贴纸 ${a.save.stickers.length} / 5`, `Stickers ${a.save.stickers.length} / 5`)),
+      pic(a.avatar), h('strong', {}, a.name), h('small', {}, t(`贴纸 ${a.save.stickers.length} / ${STICKERS.length}`, `Stickers ${a.save.stickers.length} / ${STICKERS.length}`)),
       cloud ? h('small', {}, !a.cloud ? t('只在这台设备', 'Only on this device') : isIn(a) ? t('已登录', 'Logged in') : t('要输密码', 'Needs password')) : null),
     a.cloud && cloud ? button(t('管理', 'Manage'), () => manage(ctx, cloud, a, refresh), 'link') : null,
     !a.cloud && cloud ? button(t('设密码，存到云端', 'Set a password, save online'), () => moveForm(ctx, cloud, a, play), 'link') : null,

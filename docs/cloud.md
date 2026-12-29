@@ -113,6 +113,7 @@ sequenceDiagram
 | Merged part | Rule |
 |---|---|
 | Candies, stickers | Everything from both devices |
+| Things found (`found`) | Everything from both devices in the same round; otherwise those of the later round |
 | Story | The later replay (`round`), then the later chapter, then the later step |
 | Materials for the same house | Everything from both devices, up to the number needed |
 | Position, choices | From the device whose story is used; when equal, this device |

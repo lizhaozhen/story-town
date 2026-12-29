@@ -1,6 +1,6 @@
 /** Plants, things to pick up, the ground of the town and the view behind the title. */
 import { WORLD } from '../../core/story';
-import { HOUSES, POND, ZONES, type Spot } from '../layout';
+import { DEN, HOUSES, POND, ZONES, type Spot } from '../layout';
 import { SHADOW, SOFT, between, blades, f, linear, pick, radial, startRandom, stop, strokes } from './brush';
 import { HOUSE_DEFS } from './houses';
 
@@ -81,7 +81,6 @@ export function plot(): string {
     <path d="M308 166v-90h18v90z" fill="url(#bark)"/><rect x="238" y="24" width="160" height="78" rx="9" fill="url(#board)" stroke="#7a4a1c" stroke-width="3"/><path d="M250 48h60M320 82h64" stroke="#8c5a30" stroke-width="2" opacity=".5"/><path d="M284 88v-24l34 -26l34 26v24z" fill="#fff3d6" stroke="#7a4a1c" stroke-width="3" stroke-linejoin="round"/><path d="M274 68l44 -36l44 36" stroke="#c4533f" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M310 88v-18h16v18z" fill="#c4533f"/><circle cx="248" cy="34" r="3" fill="#7a4a1c"/><circle cx="388" cy="34" r="3" fill="#7a4a1c"/>`;
 }
 
-export const arrow = () => `${defs(linear('gold', stop(0, '#ffe27a') + stop(1, '#f0a52e')))}<path d="M16 40h40v-28l48 44l-48 44v-28h-40q-6 0 -6 -6v-20q0 -6 6 -6z" fill="#7a4a1c" opacity=".35" filter="url(#soft2)" transform="translate(2 4)"/><path d="M16 40h40v-28l48 44l-48 44v-28h-40q-6 0 -6 -6v-20q0 -6 6 -6z" fill="url(#gold)" stroke="#fff8e0" stroke-width="5" stroke-linejoin="round"/><path d="M18 48h44v-14" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".7"/>`;
 export const puff = () => `${defs(radial('air', stop(0, '#ffffff') + stop(0.7, '#e6f1f8', 0.9) + stop(1, '#bcd4e4', 0.7)))}<g filter="url(#soft2)"><path d="M32 92q-28 -8 -16 -32q-4 -32 28 -32q16 -24 40 -4q32 4 24 36q8 32 -28 32z" fill="url(#air)"/><path d="M40 64q14 -20 34 -8q10 14 -6 18" stroke="#a9c6d9" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/></g>`;
 export const heart = () => `${defs(radial('love', stop(0, '#ff9aa8') + stop(0.6, '#e8485f') + stop(1, '#a92440')))}<path d="M52 88Q-12 40 20 14Q42 2 52 28Q62 2 84 14Q116 40 52 88z" fill="url(#love)"/><path d="M24 34q2 -12 12 -14" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".8"/>`;
 export const glow = () => `<defs>${radial('g', stop(0, '#ffffff', 1) + stop(0.5, '#fffbe0', 0.6) + stop(1, '#fffbe0', 0), '')}</defs><circle cx="60" cy="60" r="60" fill="url(#g)"/>`;
@@ -102,7 +101,7 @@ const curve = (p: [number, number][]) => p.slice(1).reduce((d, [x, y], i) => { c
 /** Lies on the grass: gathering places, roads and the pond, at the places given in layout.ts. */
 export function ground(): string {
   startRandom(107);
-  const roads = [curve([[300, 660], [760, 640], [1200, 610], [1650, 625], [2100, 660]]), ...HOUSES.map((h) => `M${h.x} ${h.y + 20}Q${h.x + 24} 580 ${h.x} 645`), ...Object.values(ZONES).map((z) => `M${z.x} 645Q${z.x - 34} 770 ${z.x} 870`)].join('');
+  const roads = [curve([[300, 660], [760, 640], [1200, 610], [1650, 625], [2100, 660]]), ...[...HOUSES, DEN].map((h) => `M${h.x} ${h.y + 20}Q${h.x + 24} 580 ${h.x} 645`), ...Object.values(ZONES).map((z) => `M${z.x} 645Q${z.x - 34} 770 ${z.x} 870`)].join('');
   const inZone = (z: Spot, k = 1) => { const a = between(0, Math.PI * 2), r = Math.sqrt(between(0, 1)) * k; return [z.x + Math.cos(a) * 335 * r, z.y + Math.sin(a) * 240 * r] as const; };
   const zone = (z: Spot, id: string) => `<ellipse cx="${z.x}" cy="${z.y}" rx="370" ry="272" fill="url(#${id})"/>`;
   const stubble = (z: Spot, n: number, colors: string[], h: number) => Array.from({ length: n }, () => { const [x, y] = inZone(z); return blades(1, x, x, y, y, h, [pick(colors)]); }).join('');
@@ -129,7 +128,7 @@ function roadY(x: number): number {
   const u = Math.max(0, Math.min(1, (x - p[i][0]) / (p[i + 1][0] - p[i][0])));
   return p[i][1] + (p[i + 1][1] - p[i][1]) * u * u * (3 - 2 * u);
 }
-const nearBranch = (x: number) => [...HOUSES, ...Object.values(ZONES)].some((s) => Math.abs(s.x - x) < 52);
+const nearBranch = (x: number) => [...HOUSES, DEN, ...Object.values(ZONES)].some((s) => Math.abs(s.x - x) < 52);
 
 export const GROUND = { w: WORLD.width, h: WORLD.height };
 

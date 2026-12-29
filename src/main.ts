@@ -77,6 +77,7 @@ async function play(account: Account) {
     const art = await pictures;
     const session = new Session(store, account.id, account.save);
     const hud = new Hud(account, {
+      hint: () => (game?.scene.getScene('World') as WorldScene | undefined)?.callBird(),
       leave: () => void leave(),
       exportCode: () => store.exportCode(account.id),
       replay: () => { void session.set(replay(session.save)); game?.scene.getScene('World').scene.restart(); },

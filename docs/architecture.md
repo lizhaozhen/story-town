@@ -48,11 +48,14 @@ Everything runs in the browser. Without cloud saves there are no network calls a
 | [supabase](../supabase) | Database script and Edge Function |
 | [scripts](../scripts) | `dev:cloud` and `check:cloud` |
 | [src/game/art.ts](../src/game/art.ts) | List of all pictures by name and size; turns them into canvases |
-| [src/game/pictures](../src/game/pictures) | The SVG drawings: `characters`, `houses`, `nature` (plants, items, ground, title view), and `brush` (fur, straw, grass, light) |
+| [src/game/pictures](../src/game/pictures) | The SVG drawings: `characters`, `houses`, `nature` (plants, items, ground, title view), `props` (small animals, letter, drawing, tent, food, bubbles), and `brush` (fur, straw, grass, light) |
 | [src/game/layout.ts](../src/game/layout.ts) | Positions of houses, items, candies, scenery |
-| [src/game/WorldScene.ts](../src/game/WorldScene.ts) | Map, movement, pick-up, pigs, wolf finale |
+| [src/game/WorldScene.ts](../src/game/WorldScene.ts) | Map, movement, picking up, all story scenes |
+| [src/game/Guide.ts](../src/game/Guide.ts) | Bubbles over waiting friends and the bird that shows the way |
+| [src/game/Ducks.ts](../src/game/Ducks.ts) | Mother Duck and the ducklings that follow the otter |
 | [src/game/BuildScene.ts](../src/game/BuildScene.ts) | House building screen |
 | [src/ui/ui.ts](../src/ui/ui.ts) | HTML interface: task bar, dialogue, menus |
+| [src/ui/games.ts](../src/ui/games.ts) | Picture-book pages and the small games: brick patterns, windows, soup |
 | [src/ui/accounts.ts](../src/ui/accounts.ts) | Title screen: create, log in, recover, manage players |
 | [src/ui/sound.ts](../src/ui/sound.ts) | Synthesised effects and browser speech |
 | [src/ui/dom.ts](../src/ui/dom.ts) | Element helper |

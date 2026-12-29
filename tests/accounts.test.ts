@@ -36,7 +36,7 @@ describe('accounts', () => {
     const s = store(kv);
     const [a] = await s.list();
     expect(a).toEqual({ id: 'my88', name: 'Emma', avatar: 'candy', createdAt: 5, updatedAt: 6, cloud: null,
-      save: { version: 2, round: 0, chapter: 2, phase: 'gather', collected: ['brick-1'], candies: ['candy-1', 'candy-2'], stickers: ['straw', 'wood'], guess: null, ending: null, x: 800, y: 710 } });
+      save: { version: 3, round: 0, found: [], chapter: 2, phase: 'gather', collected: ['brick-1'], candies: ['candy-1', 'candy-2'], stickers: ['straw', 'wood'], guess: null, ending: null, x: 800, y: 710 } });
     await s.updateSave(a.id, collectCandy(a.save, 'candy-3'));
     expect((await store(kv).get('my88'))!.save.candies).toHaveLength(3);
     expect(kv.getItem(OLD_STORAGE_KEY)).toBe(old);

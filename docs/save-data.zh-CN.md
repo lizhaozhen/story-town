@@ -43,8 +43,8 @@
       "createdAt": 1798520438770,
       "updatedAt": 1798520438770,
       "save": {
-        "version": 2, "round": 0, "chapter": 0, "phase": "meet", "collected": [], "candies": [],
-        "stickers": [], "guess": null, "ending": null, "x": 760, "y": 700
+        "version": 3, "round": 0, "chapter": 0, "phase": "meet", "collected": [], "candies": [],
+        "found": [], "stickers": [], "guess": null, "ending": null, "x": 760, "y": 700
       },
       "cloud": null
     }
@@ -58,6 +58,7 @@
 | `chapter`、`phase` | 故事进度，见[游戏规则](game-rules.zh-CN.md) |
 | `collected` | 当前小猪的材料，例如 `straw-3` |
 | `candies`、`stickers` | 已经得到的 |
+| `found` | 这一轮找到的东西，版本 3 新增：`duck-0..2`（小鸭子）、`clue-0..2`（画的碎片）、`gift-0..2`（礼物）、`nest-0`（小鸭子回家了） |
 | `guess`、`ending` | 大灰狼环节的选择 |
 | `x`、`y` | 在 2400 x 1500 地图上的位置 |
 
@@ -70,5 +71,10 @@
 `ST1.` 加上 JSON `{name, avatar, save}` 的 Base64。0.1.0 版实测一份通关存档的长度是 460 个字符。导入时最多接受 10,000 个字符，并且总是新增账号；重名时加数字（`小米2`）。存档码是一份复制品，两台设备之后不会同步。
 
 ## 修改格式
+
+| 原版本 | 转换方式 |
+|---|---|
+| 1 | `round` 设为 `0`，然后同版本 2 |
+| 2 | `found` 设为空。第 4 章以前是结束，现在是新的最后一章，所以已通关的玩家可以接着玩。糖果和贴纸保留 |
 
 提高 `SAVE_VERSION`，在 `sanitizeSave` 里转换所有旧版本，在 `mergeSaves` 和 `sameSave` 里加上新字段，并加测试。只改数字会让旧存档全部重置。设备上不认识的版本会变成新游戏；云端更新的版本绝不会被覆盖。

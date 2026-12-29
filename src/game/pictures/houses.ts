@@ -2,7 +2,7 @@
 import type { Material } from '../../core/story';
 import { SHADOW, SOFT, between, blades, f, linear, pick, radial, startRandom, stop, strokes } from './brush';
 
-export interface HousePart { key: string; x: number; y: number; w: number; h: number; body: (m: Material) => string }
+export interface HousePart { key: string; x: number; y: number; w: number; h: number; body: (m: Material, look: Look) => string }
 /** House parts in a 360 x 340 box, back to front. Straw and wood houses have no chimney. */
 export const HOUSE = { w: 360, h: 340 };
 
@@ -88,18 +88,22 @@ function roof(m: Material): string {
 
 const PARTS: HousePart[] = [
   { key: 'chimney', x: 250, y: 10, w: 56, h: 110, body: () => `<g transform="translate(8 12)">${wall('brick', 'chimney', 40, 98, true)}</g><rect x="2" y="3" width="52" height="16" rx="5" fill="url(#stone)"/><path d="M8 7h26" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".6"/>` },
-  { key: 'base', x: 20, y: 300, w: 320, h: 36, body: base },
+  { key: 'base', x: 20, y: 300, w: 320, h: 36, body: (m, look) => (look === 'home' ? `<clipPath id="cut-base"><rect x="2" y="1" width="316" height="34" rx="5"/></clipPath><g clip-path="url(#cut-base)">${brickwork(320, 36)}</g>` : base(m)) },
   { key: 'left', x: 40, y: 150, w: 100, h: 154, body: (m) => wall(m, 'left', 100, 154) + roundWindow(m) },
   { key: 'door', x: 136, y: 150, w: 88, h: 154, body: (m) => wall(m, 'door', 88, 154) + door(m) },
   { key: 'right', x: 220, y: 150, w: 100, h: 154, body: (m) => wall(m, 'right', 100, 154, true) + roundWindow(m) },
   { key: 'roof', x: 5, y: 30, w: 350, h: 130, body: roof },
 ];
-export const houseParts = (m: Material) => PARTS.filter((p) => m === 'brick' || p.key !== 'chimney');
+export const houseParts = (m: Look) => PARTS.filter((p) => m === 'brick' || m === 'home' || p.key !== 'chimney');
+/** The wolf's home is made of everybody's best: bricks below, wooden walls, a roof of straw. */
+export type Look = Material | 'home';
+const HOME: Record<string, Material> = { chimney: 'brick', base: 'brick', roof: 'straw' };
+const made = (look: Look, p: HousePart): Material => (look === 'home' ? HOME[p.key] ?? 'wood' : look);
 const seeds = { straw: 51, wood: 53, brick: 59 };
-export const housePart = (m: Material, p: HousePart) => { startRandom(seeds[m] + p.x); return `<defs>${HOUSE_DEFS}</defs>${p.body(m)}`; };
+export const housePart = (look: Look, p: HousePart) => { const m = made(look, p); startRandom(seeds[m] + p.x); return `<defs>${HOUSE_DEFS}</defs>${p.body(m, look)}`; };
 
-export function house(m: Material): string {
-  const parts = houseParts(m).map((p) => { startRandom(seeds[m] + p.x); return `<g transform="translate(${p.x} ${p.y})">${p.body(m)}</g>`; }).join('');
+export function house(look: Look): string {
+  const parts = houseParts(look).map((p) => { const m = made(look, p); startRandom(seeds[m] + p.x); return `<g transform="translate(${p.x} ${p.y})">${p.body(m, look)}</g>`; }).join('');
   return `<defs>${HOUSE_DEFS}</defs><ellipse cx="186" cy="326" rx="172" ry="13" fill="url(#shadow)"/>${parts}${blades(70, 14, 150, 335, 339, 17, ['#5c9043', '#7fb356', '#94c763'])}${blades(70, 214, 350, 335, 339, 17, ['#5c9043', '#7fb356', '#4f843c'])}`;
 }
 

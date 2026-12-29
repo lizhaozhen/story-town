@@ -20,7 +20,7 @@ const rest = async (path: string, token?: string, init: RequestInit = {}) => {
   const res = await fetch(`${url}/rest/v1/${path}`, { ...init, headers: { apikey: key, 'content-type': 'application/json', prefer: 'return=representation', ...(token ? { authorization: `Bearer ${token}` } : {}) } });
   return { status: res.status, body: await res.json().catch(() => null) };
 };
-const progress = { version: 2, round: 0, chapter: 0, phase: 'meet', collected: [], candies: ['candy-1'], stickers: [], guess: null, ending: null, x: 760, y: 700 };
+const progress = { version: 3, round: 0, chapter: 0, phase: 'meet', collected: [], candies: ['candy-1'], found: [], stickers: [], guess: null, ending: null, x: 760, y: 700 };
 const make = () => ({ name: `t${randomBytes(3).toString('hex')}`, password: `mao-${randomBytes(6).toString('hex')}`, avatar: 'otter', progress });
 const a = make();
 const b = make();

@@ -43,8 +43,8 @@ Source: [src/core/accounts.ts](../src/core/accounts.ts). Players are kept in thi
       "createdAt": 1798520438770,
       "updatedAt": 1798520438770,
       "save": {
-        "version": 2, "round": 0, "chapter": 0, "phase": "meet", "collected": [], "candies": [],
-        "stickers": [], "guess": null, "ending": null, "x": 760, "y": 700
+        "version": 3, "round": 0, "chapter": 0, "phase": "meet", "collected": [], "candies": [],
+        "found": [], "stickers": [], "guess": null, "ending": null, "x": 760, "y": 700
       },
       "cloud": null
     }
@@ -58,6 +58,7 @@ Source: [src/core/accounts.ts](../src/core/accounts.ts). Players are kept in thi
 | `chapter`, `phase` | Place in the story, see [game rules](game-rules.md) |
 | `collected` | Materials for the current pig, e.g. `straw-3` |
 | `candies`, `stickers` | Collected so far |
+| `found` | Found in this round, new in version 3: `duck-0..2`, `clue-0..2` (drawing), `gift-0..2` (presents), `nest-0` (ducklings are home) |
 | `guess`, `ending` | Choices in the wolf scene |
 | `x`, `y` | Position on the 2400 x 1500 map |
 
@@ -70,5 +71,10 @@ Data is checked on every read: unknown ids are dropped, numbers are limited to v
 `ST1.` followed by Base64 of the JSON `{name, avatar, save}`. In version 0.1.0 the code of a finished game was 460 characters. Importing accepts up to 10,000 characters and always adds a new account; if the name is taken it gets a number (`小米2`). A code is a copy: the two devices do not stay in sync.
 
 ## Changing the format
+
+| From | Conversion |
+|---|---|
+| 1 | `round` becomes `0`, then as from 2 |
+| 2 | `found` becomes empty. Chapter 4 used to be the end; it is now the new last chapter, so players who had finished can go on there. Candies and stickers stay |
 
 Raise `SAVE_VERSION`, convert every older version in `sanitizeSave`, add the new field to `mergeSaves` and `sameSave`, and add tests. Raising the number alone would reset all old saves. Unknown versions become a new game on the device; in the cloud a newer version is never overwritten.

@@ -46,26 +46,32 @@ export const sfx = {
   tap: () => tone(520, 0, 0.08, 'triangle'),
   pick: () => { tone(660, 0, 0.12, 'triangle'); tone(990, 0.07, 0.16, 'triangle'); },
   place: () => { tone(220, 0, 0.12, 'square', 0.06); tone(330, 0.05, 0.12, 'triangle'); },
+  no: () => tone(200, 0, 0.18, 'triangle', 0.1),
+  chirp: () => [1700, 2100, 1900, 2400].forEach((f, i) => tone(f, i * 0.09, 0.08, 'sine', 0.07)),
+  quack: () => { tone(430, 0, 0.1, 'sawtooth', 0.05); tone(330, 0.09, 0.14, 'sawtooth', 0.05); },
+  rustle: () => [900, 700, 1100].forEach((f, i) => tone(f, i * 0.04, 0.05, 'triangle', 0.03)),
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.3, 'triangle')),
   crash: () => [180, 140, 100].forEach((f, i) => tone(f, i * 0.09, 0.2, 'sawtooth', 0.06)),
-  blow: () => {
-    const a = audio();
-    if (!a) return;
-    const seconds = 1.1;
-    const buffer = a.createBuffer(1, a.sampleRate * seconds, a.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((i / data.length) * Math.PI);
-    const src = a.createBufferSource();
-    const filter = a.createBiquadFilter();
-    const gain = a.createGain();
-    src.buffer = buffer;
-    filter.type = 'lowpass';
-    filter.frequency.value = 700;
-    gain.gain.value = 0.25;
-    src.connect(filter).connect(gain).connect(a.destination);
-    src.start();
-  },
+  gust: () => wind(0.6, 0.12),
+  blow: () => wind(1.1, 0.25),
 };
+
+function wind(seconds: number, volume: number) {
+  const a = audio();
+  if (!a) return;
+  const buffer = a.createBuffer(1, a.sampleRate * seconds, a.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((i / data.length) * Math.PI);
+  const src = a.createBufferSource();
+  const filter = a.createBiquadFilter();
+  const gain = a.createGain();
+  src.buffer = buffer;
+  filter.type = 'lowpass';
+  filter.frequency.value = 700;
+  gain.gain.value = volume;
+  src.connect(filter).connect(gain).connect(a.destination);
+  src.start();
+}
 
 export function hush() {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
