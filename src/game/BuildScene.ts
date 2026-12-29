@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { Material } from '../core/story';
+import { t } from '../core/i18n';
 import { hint } from '../ui/ui';
 import { sfx } from '../ui/sound';
 import { ART_SCALE, HOUSE, houseParts, type HousePart } from './art';
@@ -47,7 +48,7 @@ export class BuildScene extends Phaser.Scene {
     });
     this.arrange();
     this.scale.on('resize', this.arrange, this);
-    const removeHint = hint('把零件拖到房子上，点一下也可以！');
+    const removeHint = hint(t('把零件拖到房子上，点一下也可以！', 'Drag each piece onto the house, or just tap it!'));
     this.events.once('shutdown', () => {
       removeHint();
       this.scale.off('resize', this.arrange, this);

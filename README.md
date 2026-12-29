@@ -2,12 +2,14 @@ English | [中文](README.zh-CN.md)
 
 # Story Town: The Three Little Pigs
 
-A small browser game for young children. An otter walks around a town, helps three pigs find materials, builds their houses, and faces the big bad wolf. The game text is in Chinese. The story is a traditional folk tale; all pictures, dialogue and sounds here are original.
+A small browser game for young children. An otter walks around a town, helps three pigs find materials, builds their houses, and faces the big bad wolf. The game can be played in Chinese or English. The story is a traditional folk tale; all pictures, dialogue and sounds here are original.
 
 - Tasks with a guide arrow, 20 candies, 5 stickers, no way to lose
 - Up to 6 player accounts on one device, each with its own automatic save
+- Optional cloud saves: each player has a name and password and can go on playing on any computer ([not connected yet](docs/cloud-setup.md))
+- Chinese and English, for text and voice; switch on the title screen or in the menu
 - Mouse, touch and keyboard; tablet, phone and computer
-- Static site: no server, no tracking, ready for GitHub Pages
+- Static site: no tracking, ready for GitHub Pages; only cloud saves need an outside service
 
 ## Quick start
 
@@ -30,10 +32,12 @@ Open http://localhost:5180.
 | Architecture, tech stack, code structure | [docs/architecture.md](docs/architecture.md) |
 | Game rules | [docs/game-rules.md](docs/game-rules.md) |
 | Accounts and save data | [docs/save-data.md](docs/save-data.md) |
+| Cloud players: API, database, sync | [docs/cloud.md](docs/cloud.md) |
+| Turning on cloud saves, step by step | [docs/cloud-setup.md](docs/cloud-setup.md) |
 | Run, configure, deploy, troubleshoot | [docs/operations.md](docs/operations.md) |
 | Testing and performance | [docs/testing.md](docs/testing.md) |
 | Security and privacy | [docs/security.md](docs/security.md) |
 | Decisions and limitations | [docs/decisions.md](docs/decisions.md) |
 | Changelog | [docs/changelog.md](docs/changelog.md) |
 
-There is no HTTP API and no database, so those documents do not exist; the stored data format is in save-data.
+A proposal for new pictures is in [samples/art-sample.html](samples/art-sample.html) (open it through `npm run dev`); the game does not use it yet.

@@ -11,9 +11,13 @@ flowchart LR
   Session --> Rules[Story rules src/core]
   Session --> Store[AccountStore]
   Store --> LS[(localStorage)]
+  Main --> Sync[CloudSync]
+  Sync --> Session
+  Sync --> Cloud[src/cloud]
+  Cloud -.-> SB[(Supabase, optional)]
 ```
 
-Everything runs in the browser. There are no network calls after the page has loaded.
+Everything runs in the browser. Without cloud saves there are no network calls after the page has loaded. With them, only [src/cloud](../src/cloud) uses the network; see [cloud](cloud.md).
 
 ## Tech stack
 
@@ -23,6 +27,8 @@ Everything runs in the browser. There are no network calls after the page has lo
 | TypeScript | 7.1.2 | All code | Catches mistakes in task and save data |
 | Vite | 7.3.8 | Dev server and build | Fast, static output, relative paths |
 | Vitest | 4.1.12 | Unit tests | Shares the Vite setup |
+| supabase-js | 2.121.0 | Login session and one player's row; loaded only when cloud saves are on | Official client; renews sessions correctly |
+| PGlite | 0.6.4 | Tests only: real Postgres inside Node | Tests the access rules without an account or Docker |
 | HTML/CSS | - | Menus, forms, dialogue | Text input, focus and screen readers work without extra code |
 
 ## Code structure
@@ -33,11 +39,20 @@ Everything runs in the browser. There are no network calls after the page has lo
 | [src/core/story.ts](../src/core/story.ts) | Rules, dialogue for tasks, save type, save repair |
 | [src/core/accounts.ts](../src/core/accounts.ts) | Accounts, localStorage, save codes |
 | [src/core/session.ts](../src/core/session.ts) | Save of the current player; writes on every change |
+| [src/core/i18n.ts](../src/core/i18n.ts) | `t('中文', 'English')`: both languages stand side by side in the code |
+| [src/ui/language.ts](../src/ui/language.ts) | Switches and remembers the language |
+| [src/core/sync.ts](../src/core/sync.ts) | When to upload, conflicts, retries; no Supabase code |
+| [src/cloud/cloud.ts](../src/cloud/cloud.ts) | The only file that talks to Supabase |
+| [src/cloud/key.ts](../src/cloud/key.ts) | Refuses secret keys, also at build time |
+| [src/cloud/password.ts](../src/cloud/password.ts) | Suggests passwords |
+| [supabase](../supabase) | Database script and Edge Function |
+| [scripts](../scripts) | `dev:cloud` and `check:cloud` |
 | [src/game/art.ts](../src/game/art.ts) | All pictures as SVG strings, rendered to canvas |
 | [src/game/layout.ts](../src/game/layout.ts) | Positions of houses, items, candies, scenery |
 | [src/game/WorldScene.ts](../src/game/WorldScene.ts) | Map, movement, pick-up, pigs, wolf finale |
 | [src/game/BuildScene.ts](../src/game/BuildScene.ts) | House building screen |
-| [src/ui/ui.ts](../src/ui/ui.ts) | HTML interface: accounts, task bar, dialogue, menus |
+| [src/ui/ui.ts](../src/ui/ui.ts) | HTML interface: task bar, dialogue, menus |
+| [src/ui/accounts.ts](../src/ui/accounts.ts) | Title screen: create, log in, recover, manage players |
 | [src/ui/sound.ts](../src/ui/sound.ts) | Synthesised effects and browser speech |
 | [src/ui/dom.ts](../src/ui/dom.ts) | Element helper |
 | [src/style.css](../src/style.css) | Styles |
@@ -61,6 +76,8 @@ sequenceDiagram
   S->>H: update(save)
 ```
 
+`AccountStore` and `Session` return promises, but the write to localStorage happens before they return, so closing the page loses nothing.
+
 ## Error handling
 
 | Case | Behaviour |
@@ -69,3 +86,5 @@ sequenceDiagram
 | Storage blocked or full | Play continues in memory; the account page says progress will be lost |
 | Account deleted in another tab | Return to the account page at the next save |
 | Wrong name or code | `AccountError` shown next to the field |
+| No network | Play goes on; a note at the bottom says the progress is on this device; it is uploaded later |
+| Login expired or password changed | Play goes on; the note asks to log in again |

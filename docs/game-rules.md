@@ -17,12 +17,13 @@ stateDiagram-v2
 
 | Chapter | Pig | Needs | Placed on map | House pieces | Sticker |
 |---|---|---|---|---|---|
-| 0 | 呼呼 | 5 straw | 7 | 5 | straw |
-| 1 | 跳跳 | 5 wood | 7 | 5 | wood |
-| 2 | 稳稳 | 6 bricks | 8 | 6 | brick |
+| 0 | 呼呼 / Snoozy | 5 straw | 7 | 5 | straw |
+| 1 | 跳跳 / Hoppy | 5 wood | 7 | 5 | wood |
+| 2 | 稳稳 / Steady | 6 bricks | 8 | 6 | brick |
 | 3 | The wolf | - | - | - | wolf |
 | 4 | Finished, free walking | - | - | - | - |
 
+- **Language**: Chinese by default. The button on the title screen or in the menu switches all text and the voice at once and is remembered on this device; it is not part of the save.
 - **Candies**: 20 on the map, available at any time. The candy sticker comes at 12.
 - **Materials** appear only while their task is active. Repeated or wrong items are ignored.
 - **Talking**: starts within 105 px of the pig that the task points to, or after tapping any pig. The same pig starts again by itself only after walking 170 px away.

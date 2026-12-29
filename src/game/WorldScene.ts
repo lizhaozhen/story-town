@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import type { Session } from '../core/session';
+import { t, tr } from '../core/i18n';
 import * as S from '../core/story';
 import { choose, modalOpen, pushDoor, talk, toast, type Hud } from '../ui/ui';
 import { sfx } from '../ui/sound';
@@ -10,9 +11,9 @@ type Img = Phaser.GameObjects.Image;
 const SPEED = 270;
 const PIG_ART = ['pig-straw', 'pig-wood', 'pig-brick'];
 const SMALL_TALK = [
-  ['稻草软软的，闻起来香香的。', '呼……我好像又困了。'],
-  ['你能像我一样蹦这么高吗？', '树林里有好多木头呢！'],
-  ['慢慢来，不着急。', '认真做的事情，会很结实哦。'],
+  { zh: ['稻草软软的，闻起来香香的。', '呼……我好像又困了。'], en: ['Straw is so soft, and it smells so nice.', 'Yawn... I think I am sleepy again.'] },
+  { zh: ['你能像我一样蹦这么高吗？', '树林里有好多木头呢！'], en: ['Can you hop as high as me?', 'There is so much wood in the forest!'] },
+  { zh: ['慢慢来，不着急。', '认真做的事情，会很结实哦。'], en: ['Take your time. There is no hurry.', 'Things made with care last a long time.'] },
 ];
 
 export class WorldScene extends Phaser.Scene {
@@ -183,6 +184,7 @@ export class WorldScene extends Phaser.Scene {
       this.marker.setVisible(false);
       return;
     }
+    if (this.session.stale) this.catchUp();
     this.move(time, delta);
     this.pickUp();
     this.pointTheWay(time);
@@ -191,12 +193,23 @@ export class WorldScene extends Phaser.Scene {
     if (this.sinceSave > 2000) this.savePosition();
   }
 
+  /** Progress from another device came in: redraw the map, and do not leave the player inside a new wall. */
+  private catchUp() {
+    this.session.stale = false;
+    this.refresh();
+    HOUSES.forEach((h, i) => {
+      if (this.session.save.chapter > i && Math.abs(this.player.x - h.x) < 175 && Math.abs(this.player.y - h.y + 50) < 75) {
+        this.player.setPosition(PIGS[i].x + 85, PIGS[i].y + 15);
+      }
+    });
+  }
+
   private savePosition() {
     this.sinceSave = 0;
     const s = this.session.save;
     const x = Math.round(this.player.x);
     const y = Math.round(this.player.y);
-    if (Math.hypot(x - s.x, y - s.y) > 4) this.session.set({ ...s, x, y });
+    if (Math.hypot(x - s.x, y - s.y) > 4) void this.session.set({ ...s, x, y });
   }
 
   private move(time: number, delta: number) {
@@ -244,11 +257,11 @@ export class WorldScene extends Phaser.Scene {
       img.setDepth(8000);
       this.tweens.add({ targets: img, y: img.y - 90, alpha: 0, scale: 0.8, duration: 450, onComplete: () => img.destroy() });
       sfx.pick();
-      this.session.set({ ...next, x: Math.round(this.player.x), y: Math.round(this.player.y) });
-      if (next.stickers.length > before.stickers.length) { sfx.win(); toast('candy', '得到贴纸：糖果大王'); }
+      void this.session.set({ ...next, x: Math.round(this.player.x), y: Math.round(this.player.y) });
+      if (next.stickers.length > before.stickers.length) { sfx.win(); toast('candy', t('得到贴纸：糖果大王', 'New sticker: Candy Champion')); }
       if (!isCandy && next.phase === 'build') {
         sfx.win();
-        toast(S.currentQuest(next)!.material, '找齐啦！回去盖房子吧');
+        toast(S.currentQuest(next)!.material, t('找齐啦！回去盖房子吧', 'You found them all! Go back and build'));
         this.refresh();
       }
       return;
@@ -294,30 +307,30 @@ export class WorldScene extends Phaser.Scene {
     try {
       const s = this.session.save;
       const q = S.QUESTS[i];
-      const say = (lines: string[]) => talk(PIG_ART[i], q.pig, lines, 1.35 - i * 0.12);
+      const say = (lines: string[]) => talk(PIG_ART[i], tr(q.pig), lines, 1.35 - i * 0.12);
       if (s.chapter === S.WOLF_CHAPTER && i === 2) {
         await this.wolfComes();
       } else if (s.chapter === i && s.phase === 'meet') {
-        await say(q.hello);
-        this.session.set(S.startGather(this.session.save));
+        await say(tr(q.hello));
+        void this.session.set(S.startGather(this.session.save));
         this.refresh();
       } else if (s.chapter === i && s.phase === 'build') {
-        await say(q.ready);
+        await say(tr(q.ready));
         await this.build(q.material);
         // Step out of the way of the new walls.
         this.player.setPosition(PIGS[i].x + 85, PIGS[i].y + 15);
-        this.session.set({ ...S.finishBuild(this.session.save), x: PIGS[i].x + 85, y: PIGS[i].y + 15 });
+        void this.session.set({ ...S.finishBuild(this.session.save), x: PIGS[i].x + 85, y: PIGS[i].y + 15 });
         this.refresh();
         this.celebrate(HOUSES[i]);
-        toast(`house-${q.material}`, '得到一张新贴纸！');
-        await say(q.built);
+        toast(`house-${q.material}`, t('得到一张新贴纸！', 'You got a new sticker!'));
+        await say(tr(q.built));
         if (this.session.save.chapter === S.WOLF_CHAPTER) await this.wolfComes();
       } else if (s.chapter === i && s.phase === 'gather') {
-        await say([`还差 ${q.need - s.collected.length} ${q.unit}${q.materialName}，跟着黄色箭头走吧！`]);
+        await say([t(`还差 ${q.need - s.collected.length} ${q.unit}${q.materialName.zh}，跟着黄色箭头走吧！`, `${q.need - s.collected.length} more to go! Follow the yellow arrow.`)]);
       } else if (s.chapter === S.DONE_CHAPTER) {
-        await say(['大家住在一起，真热闹！', '谢谢你，小镇的好朋友。']);
+        await say([t('大家住在一起，真热闹！', 'It is so much fun living together!'), t('谢谢你，小镇的好朋友。', 'Thank you, good friend of our town.')]);
       } else {
-        await say(SMALL_TALK[i]);
+        await say(tr(SMALL_TALK[i]));
       }
     } finally {
       this.latch = i;
@@ -371,7 +384,7 @@ export class WorldScene extends Phaser.Scene {
 
   /** The finale. Progress is saved only at the end, so leaving halfway simply starts it again. */
   private async wolfComes() {
-    const growl = (lines: string[]) => talk('wolf', '大灰狼', lines, 0.6);
+    const growl = (lines: string[]) => talk('wolf', t('大灰狼', 'Big Bad Wolf'), lines, 0.6);
     const cam = this.cameras.main;
     cam.stopFollow();
     const front = (i: number): Spot => ({ x: HOUSES[i].x + 250, y: HOUSES[i].y + 60 });
@@ -379,47 +392,47 @@ export class WorldScene extends Phaser.Scene {
     this.wolf.setVisible(true).setPosition(front(0).x + 420, front(0).y + 60);
     await this.pan(HOUSES[0].x + 100, HOUSES[0].y);
     await this.walk(this.wolf, front(0), 1500);
-    await growl(['哈哈，我是大灰狼！', '我的本领是吹气，什么房子我都能吹倒！']);
-    const guess = await choose('你猜，哪座房子吹不倒？', [
-      { id: 'straw', art: 'house-straw', label: '稻草房' }, { id: 'wood', art: 'house-wood', label: '木头房' }, { id: 'brick', art: 'house-brick', label: '砖头房' },
+    await growl([t('哈哈，我是大灰狼！', 'Ha ha, I am the Big Bad Wolf!'), t('我的本领是吹气，什么房子我都能吹倒！', 'I huff and I puff, and I can blow any house down!')]);
+    const guess = await choose(t('你猜，哪座房子吹不倒？', 'Which house will not fall down?'), [
+      { id: 'straw', art: 'house-straw', label: t('稻草房', 'Straw house') }, { id: 'wood', art: 'house-wood', label: t('木头房', 'Wooden house') }, { id: 'brick', art: 'house-brick', label: t('砖头房', 'Brick house') },
     ]);
 
     for (const i of [0, 1]) {
       const m = S.QUESTS[i].material;
-      if (i === 1) await growl(['下一座！看我的！']);
+      if (i === 1) await growl([t('下一座！看我的！', 'Next one! Watch me!')]);
       await this.blow(this.houses[i], HOUSES[i]);
       sfx.crash();
       this.houses[i].setTexture(`pile-${m}`).setDepth(0);
-      await talk(PIG_ART[i], S.QUESTS[i].pig, [i === 0 ? '哎呀，稻草太轻了！快跑到跳跳家去！' : '木头房也倒了！快去稳稳家！'], 1.3);
+      await talk(PIG_ART[i], tr(S.QUESTS[i].pig), [i === 0 ? t('哎呀，稻草太轻了！快跑到跳跳家去！', 'Oh no, straw is too light! Run to Hoppy\'s house!') : t('木头房也倒了！快去稳稳家！', 'The wooden house fell too! Quick, to Steady\'s house!')], 1.3);
       const to = HOUSES[i + 1];
       void this.pan(to.x + 60, to.y, 2000);
       const running = this.pigs.slice(0, i + 1).map((p, n) => this.walk(p, { x: to.x - 90 - n * 80, y: to.y + 80 }, 1900));
       await Promise.all([...running, this.walk(this.wolf, front(i + 1), 2300)]);
     }
 
-    await talk(PIG_ART[2], '稳稳', ['快进来！我的房子很结实。'], 1.1);
+    await talk(PIG_ART[2], tr(S.QUESTS[2].pig), [t('快进来！我的房子很结实。', 'Come in, quick! My house is strong.')], 1.1);
     await this.tween({ targets: this.pigs, x: HOUSES[2].x, y: HOUSES[2].y + 5, alpha: 0, duration: 700 });
-    await growl(['看我用最大的力气！呼——']);
+    await growl([t('看我用最大的力气！呼——', 'Now I will blow as hard as I can! Whoosh!')]);
     const blowing = this.time.addEvent({ delay: 1300, loop: true, callback: () => void this.blow(this.houses[2], HOUSES[2]) });
     await pushDoor(10);
     blowing.remove();
     await this.tween({ targets: this.wolf, angle: { from: -14, to: 14 }, duration: 220, yoyo: true, repeat: 3 });
     this.wolf.setAngle(0);
-    await growl(['呼……呼……没力气了，头好晕。', '这房子怎么这么结实呀？', '对不起，我把你们的房子吹倒了。其实，我也想有个家。']);
-    await talk('otter', '小水獭', [guess === 'brick' ? '你猜对啦！砖房盖得慢，可是最结实。' : '原来砖房才最结实！试一试就知道啦。']);
+    await growl([t('呼……呼……没力气了，头好晕。', 'Huff... puff... I am worn out, and so dizzy.'), t('这房子怎么这么结实呀？', 'How can this house be so strong?'), t('对不起，我把你们的房子吹倒了。其实，我也想有个家。', 'I am sorry I blew your houses down. I just wish I had a home too.')]);
+    await talk('otter', t('小水獭', 'Little Otter'), [guess === 'brick' ? t('你猜对啦！砖房盖得慢，可是最结实。', 'You guessed right! The brick house was slow to build, but it is the strongest.') : t('原来砖房才最结实！试一试就知道啦。', 'So the brick house is the strongest! Now we know, because we tried.')]);
     this.pigs.forEach((p, i) => p.setPosition(HOUSES[2].x - 190 + i * 110, HOUSES[2].y + 90).setDepth(HOUSES[2].y + 90));
     await this.tween({ targets: this.pigs, alpha: 1, duration: 400 });
-    const ending = await choose('大灰狼道歉了，我们怎么办？', [
-      { id: 'soup', art: 'heart', label: '请他喝热汤' }, { id: 'teach', art: 'brick', label: '教他盖房子' },
+    const ending = await choose(t('大灰狼道歉了，我们怎么办？', 'The wolf said sorry. What should we do?'), [
+      { id: 'soup', art: 'heart', label: t('请他喝热汤', 'Give him hot soup') }, { id: 'teach', art: 'brick', label: t('教他盖房子', 'Teach him to build') },
     ]);
-    await growl(ending === 'soup' ? ['好香的蔬菜汤！谢谢你们。', '以后我帮大家吹凉热汤，再也不吹房子了！'] : ['原来要一块一块慢慢砌呀！', '我来搬砖，帮呼呼和跳跳也盖座结实的家！']);
+    await growl(ending === 'soup' ? [t('好香的蔬菜汤！谢谢你们。', 'What yummy vegetable soup! Thank you.'), t('以后我帮大家吹凉热汤，再也不吹房子了！', 'From now on I will only blow on hot soup, never on houses!')] : [t('原来要一块一块慢慢砌呀！', 'So you lay the bricks slowly, one by one!'), t('我来搬砖，帮呼呼和跳跳也盖座结实的家！', 'I will carry the bricks and help build strong homes for Snoozy and Hoppy!')]);
 
-    this.session.set(S.finishWolf(this.session.save, guess, ending));
+    void this.session.set(S.finishWolf(this.session.save, guess, ending));
     this.refresh();
     this.celebrate(HOUSES[2]);
     sfx.win();
-    toast('wolf', '故事完成！得到贴纸：新朋友');
-    await talk('otter', '小水獭', ['认真做好一件事，慢一点也没关系。', '小镇里还藏着糖果，我们再去找找吧！']);
+    toast('wolf', t('故事完成！得到贴纸：新朋友', 'The end! New sticker: New Friend'));
+    await talk('otter', t('小水獭', 'Little Otter'), [t('认真做好一件事，慢一点也没关系。', 'When you do something with care, it is fine to be slow.'), t('小镇里还藏着糖果，我们再去找找吧！', 'There are still candies hidden in town. Let\'s go and find them!')]);
     await this.pan(this.player.x, this.player.y, 700);
     cam.startFollow(this.player, true, 0.12, 0.12);
   }

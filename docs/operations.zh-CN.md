@@ -8,11 +8,18 @@
 | `npm run dev` | 开发服务器，http://localhost:5180 |
 | `npm test` | 单元测试 |
 | `npm run build` | 类型检查，然后构建到 `dist/` |
+| `npm run dev:cloud` | 在 http://localhost:5181 打开游戏，配一个临时的 Supabase 替身（端口 5182）。需要 Node.js 22.18+ 或 23.6+ |
+| `npm run check:cloud` | 测试 `.env` 里的真实 Supabase 项目。Node.js 版本要求相同 |
 | `npm run preview` | 用本地服务器打开 `dist/` |
 
 ## 配置
 
-没有环境变量。
+[.env](../.env) 里有两个环境变量，都是公开的，构建时读取：
+
+| 变量 | 默认值 | 影响 |
+|---|---|---|
+| `VITE_CLOUD_URL` | 空 | Supabase 项目网址。两个都填了才会打开云端存档 |
+| `VITE_CLOUD_KEY` | 空 | publishable key；填 secret key 会停止构建 |
 
 | 设置 | 位置 | 值 |
 |---|---|---|
@@ -39,5 +46,5 @@
 | `npm i` 报错 `Cannot read properties of null (reading 'edgesOut')` | npm 10.9.2 解析新依赖时的问题 | `npm ci` 正常；要加依赖用 `npm i --legacy-peer-deps` |
 | Pages 部署步骤失败 | 没有设置 Pages 来源 | 做上面的第 2 步 |
 | 进度不见了 | 无痕窗口、清除了浏览器数据，或换了浏览器或网址 | 使用存档码 |
-| 没有语音 | 设备没有中文语音 | 在系统设置里安装；文字始终会显示 |
+| 没有语音 | 设备没有所选语言的语音 | 在系统设置里安装；文字始终会显示 |
 | 标签页在后台时很慢 | 浏览器会限制后台标签页 | 把标签页切到前面 |

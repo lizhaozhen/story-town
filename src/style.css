@@ -24,9 +24,10 @@ h1, h2, p { margin: 0; }
 
 .title { position: absolute; inset: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 24px 16px;
   background: linear-gradient(#cdeeff 0 45%, var(--green) 45%); text-align: center; }
-.title > :first-child { margin-top: auto; } .title > :last-child { margin-bottom: auto; }
+.title > header { margin-top: auto; } .title > :last-child { margin-bottom: auto; }
 h1 { font-size: clamp(40px, 8vw, 68px); line-height: 1.1; color: var(--orange); }
 .title header p { font-size: 26px; font-weight: 700; }
+.language { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
 .pigs { display: flex; align-items: end; } .pigs img { width: clamp(70px, 16vw, 116px); }
 .ask { font-size: 22px; font-weight: 700; }
 .players { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
@@ -44,6 +45,12 @@ input, textarea { width: 100%; padding: 12px 14px; border: 3px solid var(--line)
 input { font-size: 22px; text-align: center; }
 textarea { font: 14px/1.4 ui-monospace, monospace; resize: none; margin-top: 12px; }
 .error { min-height: 27px; color: #b3362b; font-weight: 700; }
+.password { display: flex; gap: 8px; } .password input { flex: 1; min-width: 0; } .password button { flex: none; padding: 8px 14px; }
+form { display: grid; gap: 10px; } .hint-text { min-height: 27px; font-size: 16px; }
+.code { padding: 16px; border: 3px dashed var(--orange); border-radius: 16px; background: #fff; font: 700 clamp(20px, 5.4vw, 30px)/1.4 ui-monospace, Menlo, monospace; -webkit-user-select: text; user-select: text; }
+.check { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 14px; } .check input { width: 28px; height: 28px; }
+.card p + p { margin-top: 10px; }
+button:disabled { opacity: .55; cursor: default; }
 .avatars { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 8px; }
 .avatar { width: 80px; height: 88px; padding: 6px; border: 4px solid transparent; border-radius: 18px; background: #fff; }
 .avatar[aria-pressed="true"] { border-color: var(--orange); }

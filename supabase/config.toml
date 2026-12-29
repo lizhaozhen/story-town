@@ -1,0 +1,4 @@
+# Only used when deploying with the Supabase CLI. The function checks the password itself, and
+# publishable keys are not JWTs, so the platform's JWT check is off.
+[functions.player]
+verify_jwt = false

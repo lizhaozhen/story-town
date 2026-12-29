@@ -1,4 +1,6 @@
 /** Sound effects are synthesised here and voices come from the browser: no audio files. */
+import { getLang } from '../core/i18n';
+
 const KEY = 'story-town:sound';
 
 let on = true;
@@ -69,15 +71,16 @@ export function hush() {
   if ('speechSynthesis' in window) speechSynthesis.cancel();
 }
 
-/** Reads a line aloud when the device has a Chinese voice; the text is always on screen too. */
+/** Reads a line aloud when the device has a voice for the language; the text is always on screen too. */
 export function speak(text: string, pitch = 1.1) {
   hush();
   if (!on || !('speechSynthesis' in window)) return;
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'zh-CN';
+  const english = getLang() === 'en';
+  u.lang = english ? 'en-US' : 'zh-CN';
   u.rate = 0.9;
   u.pitch = pitch;
-  const voice = speechSynthesis.getVoices().find((v) => /^zh[-_](CN|Hans)/i.test(v.lang));
+  const voice = speechSynthesis.getVoices().find((v) => (english ? /^en[-_]US/i : /^zh[-_](CN|Hans)/i).test(v.lang));
   if (voice) u.voice = voice;
   speechSynthesis.speak(u);
 }

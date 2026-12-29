@@ -11,9 +11,13 @@ flowchart LR
   Session --> Rules[故事规则 src/core]
   Session --> Store[AccountStore]
   Store --> LS[(localStorage)]
+  Main --> Sync[CloudSync]
+  Sync --> Session
+  Sync --> Cloud[src/cloud]
+  Cloud -.-> SB[(Supabase，可选)]
 ```
 
-全部在浏览器里运行。网页加载完以后没有任何网络请求。
+全部在浏览器里运行。没有打开云端存档时，网页加载完以后没有任何网络请求。打开后，只有 [src/cloud](../src/cloud) 会联网，见[云端玩家](cloud.zh-CN.md)。
 
 ## 技术栈
 
@@ -23,6 +27,8 @@ flowchart LR
 | TypeScript | 7.1.2 | 全部代码 | 能查出任务和存档数据里的错误 |
 | Vite | 7.3.8 | 开发服务器和构建 | 快，输出静态文件，支持相对路径 |
 | Vitest | 4.1.12 | 单元测试 | 和 Vite 共用配置 |
+| supabase-js | 2.121.0 | 登录会话和玩家自己的一行数据；打开云端存档时才加载 | 官方客户端，会正确续期会话 |
+| PGlite | 0.6.4 | 只用于测试：在 Node 里运行真正的 Postgres | 不需要账号和 Docker 就能测试权限规则 |
 | HTML/CSS | - | 菜单、表单、对话 | 文字输入、焦点、读屏不用额外写代码 |
 
 ## 代码结构
@@ -33,11 +39,20 @@ flowchart LR
 | [src/core/story.ts](../src/core/story.ts) | 规则、任务台词、存档类型、存档修复 |
 | [src/core/accounts.ts](../src/core/accounts.ts) | 账号、localStorage、存档码 |
 | [src/core/session.ts](../src/core/session.ts) | 当前玩家的存档，每次变化都写入 |
+| [src/core/i18n.ts](../src/core/i18n.ts) | `t('中文', 'English')`：两种语言在代码里并排写 |
+| [src/ui/language.ts](../src/ui/language.ts) | 切换并记住语言 |
+| [src/core/sync.ts](../src/core/sync.ts) | 什么时候上传、冲突、重试；不含 Supabase 代码 |
+| [src/cloud/cloud.ts](../src/cloud/cloud.ts) | 唯一和 Supabase 通信的文件 |
+| [src/cloud/key.ts](../src/cloud/key.ts) | 拒绝 secret key，构建时也检查 |
+| [src/cloud/password.ts](../src/cloud/password.ts) | 帮忙想密码 |
+| [supabase](../supabase) | 数据库脚本和云函数 |
+| [scripts](../scripts) | `dev:cloud` 和 `check:cloud` |
 | [src/game/art.ts](../src/game/art.ts) | 全部图片（SVG 字符串），渲染成 canvas |
 | [src/game/layout.ts](../src/game/layout.ts) | 房子、材料、糖果、景物的位置 |
 | [src/game/WorldScene.ts](../src/game/WorldScene.ts) | 地图、移动、捡东西、小猪、大灰狼结局 |
 | [src/game/BuildScene.ts](../src/game/BuildScene.ts) | 盖房子界面 |
-| [src/ui/ui.ts](../src/ui/ui.ts) | HTML 界面：账号、任务栏、对话、菜单 |
+| [src/ui/ui.ts](../src/ui/ui.ts) | HTML 界面：任务栏、对话、菜单 |
+| [src/ui/accounts.ts](../src/ui/accounts.ts) | 标题页：创建、登录、找回、管理玩家 |
 | [src/ui/sound.ts](../src/ui/sound.ts) | 合成音效和浏览器语音 |
 | [src/ui/dom.ts](../src/ui/dom.ts) | 创建元素的小工具 |
 | [src/style.css](../src/style.css) | 样式 |
@@ -61,6 +76,8 @@ sequenceDiagram
   S->>H: update(save)
 ```
 
+`AccountStore` 和 `Session` 返回 Promise，但写入 localStorage 发生在返回之前，所以关闭网页不会丢进度。
+
 ## 错误处理
 
 | 情况 | 行为 |
@@ -69,3 +86,5 @@ sequenceDiagram
 | 存储被禁用或已满 | 继续在内存里玩；账号页会提示进度会消失 |
 | 账号在另一个标签页被删除 | 下一次存档时回到账号页 |
 | 名字或存档码不对 | 在输入框旁显示 `AccountError` 的内容 |
+| 没有网络 | 继续玩；底部提示进度先存在这台设备，之后自动上传 |
+| 登录过期或密码被改 | 继续玩；底部提示重新登录 |
