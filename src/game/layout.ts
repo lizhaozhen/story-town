@@ -42,6 +42,9 @@ function seeded(seed: number) {
 
 const dist = (a: Spot, b: Spot) => Math.hypot(a.x - b.x, a.y - b.y);
 
+/** Trees are 200 high: something this close behind one cannot be seen. */
+export const hides = (tree: Spot, c: Spot) => Math.abs(c.x - tree.x) < 85 && c.y < tree.y && c.y > tree.y - 205;
+
 export interface Decor extends Spot { kind: 'tree' | 'bush' | 'flower' }
 export const DECOR: Decor[] = (() => {
   const rnd = seeded(20261229);
@@ -54,8 +57,11 @@ export const DECOR: Decor[] = (() => {
     const kind = edge(p.x, p.y) || roll < 0.12 ? 'tree' : roll < 0.3 ? 'bush' : 'flower';
     if (HOUSES.some((h) => Math.abs(p.x - h.x) < 290 && p.y > h.y - 340 && p.y < h.y + 230)) continue;
     if (Math.abs(p.x - POND.x) < POND.rx + 80 && Math.abs(p.y - POND.y) < POND.ry + 90) continue;
-    if (kind !== 'flower' && p.y > 540 && p.y < 720) continue;
+    if (p.y > 540 && p.y < (kind === 'flower' ? 700 : 720)) continue;
+    // The branches of the road, down to the gathering places.
+    if (p.y > 540 && p.y < 910 && Object.values(ZONES).some((z) => Math.abs(p.x - z.x + 14) < (kind === 'flower' ? 62 : 95))) continue;
     if (important.some((c) => dist(c, p) < (kind === 'flower' ? 45 : 105))) continue;
+    if (kind === 'tree' && important.some((c) => hides(p, c))) continue;
     if (out.some((d) => dist(d, p) < (kind === 'flower' || d.kind === 'flower' ? 55 : 125))) continue;
     out.push({ ...p, kind });
   }

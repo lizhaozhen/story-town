@@ -40,4 +40,4 @@ Open http://localhost:5180.
 | Decisions and limitations | [docs/decisions.md](docs/decisions.md) |
 | Changelog | [docs/changelog.md](docs/changelog.md) |
 
-A proposal for new pictures is in [samples/art-sample.html](samples/art-sample.html) (open it through `npm run dev`); the game does not use it yet.
+To see every picture of the game on one page, run `npm run dev` and open http://localhost:5180/samples/pictures.html ([source](samples/pictures.html)).

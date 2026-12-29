@@ -108,9 +108,10 @@ export async function showAccounts(ctx: Accounts): Promise<void> {
 
   const room = accounts.filter((a) => !a.cloud).length < MAX_ACCOUNTS && accounts.length < MAX_ACCOUNTS;
   root().replaceChildren(h('main', { className: 'title' },
+    pic('view', 'backdrop'),
     button(otherLanguage(), () => { switchLanguage(); refresh(); }, 'chip language'),
     h('header', {}, h('h1', {}, t('故事小镇', 'Story Town')), h('p', {}, t('三只小猪', 'The Three Little Pigs'))),
-    h('div', { className: 'pigs' }, pic('pig-straw'), pic('otter'), pic('pig-wood'), pic('pig-brick')),
+    h('div', { className: 'pigs' }, pic('pig-straw'), pic('otter-wave'), pic('pig-wood'), pic('pig-brick')),
     accounts.length ? h('p', { className: 'ask' }, t('今天谁来玩？', 'Who is playing today?')) : null,
     h('div', { className: 'players' }, ...tiles),
     h('div', { className: 'row' },

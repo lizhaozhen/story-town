@@ -8,7 +8,8 @@ English | [中文](changelog.zh-CN.md)
 - The whole game in Chinese and English, text and voice.
 - Save format 2 adds `round`; version 1 players are converted and their old data is kept as a backup.
 - `AccountStore` and `Session` are asynchronous. A second tab can no longer remove candies or stickers.
-- Sample of new pictures in `samples/`, not used by the game yet.
+- All pictures redrawn: fur, straw, wood, bricks and light from the top left; new ground, title view and interface style. Characters blink, breathe, lift their feet and change their faces with the story; the chimney smokes and cloud shadows drift. Devices set to reduced motion keep only blinking and walking.
+- No trees or flowers on the roads, and no trees in front of candies or materials.
 
 ## 0.1.0 (2026-12-29)
 

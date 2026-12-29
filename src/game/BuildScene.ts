@@ -10,6 +10,7 @@ interface Piece { part: HousePart; img: Phaser.GameObjects.Image; ghost: Phaser.
 /** Put the house together: drag a piece near its place, or just tap it. */
 export class BuildScene extends Phaser.Scene {
   private pieces: Piece[] = [];
+  private view!: Phaser.GameObjects.Image;
   private material!: Material;
   private done!: () => void;
   private unit = 1;
@@ -25,11 +26,12 @@ export class BuildScene extends Phaser.Scene {
   }
 
   create() {
-    this.cameras.main.setBackgroundColor('#d5f0ff');
+    this.cameras.main.setBackgroundColor('#b9dcec');
+    this.view = this.add.image(0, 0, 'view').setDepth(-10);
     this.input.dragDistanceThreshold = 10;
     this.pieces = houseParts(this.material).map((part, index) => {
       const key = `part-${this.material}-${part.key}`;
-      const ghost = this.add.image(0, 0, key).setAlpha(0.2).setDepth(index);
+      const ghost = this.add.image(0, 0, key).setAlpha(0.38).setTint(0xdfe9ff).setDepth(index);
       const img = this.add.image(0, 0, key).setDepth(20 + index).setInteractive({ useHandCursor: true, draggable: true });
       const piece: Piece = { part, img, ghost, placed: false, index };
       let dragged = false;
@@ -76,6 +78,7 @@ export class BuildScene extends Phaser.Scene {
   private arrange() {
     const { width: w, height: h } = this.scale;
     const portrait = h > w;
+    this.view.setPosition(w / 2, h / 2).setScale(Math.max(w / this.view.width, h / this.view.height));
     this.unit = portrait ? Math.min(w / 640, h / 1000) : Math.min(w / 1000, h / 620);
     this.house = portrait ? { x: w / 2, y: h / 2 - 170 * this.unit, k: 1.4 } : { x: w / 2 - 230 * this.unit, y: h / 2 + 10 * this.unit, k: 1.25 };
     for (const p of this.pieces) {

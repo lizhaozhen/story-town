@@ -40,4 +40,4 @@ npm run dev
 | 决策和限制 | [docs/decisions.zh-CN.md](docs/decisions.zh-CN.md) |
 | 变更记录 | [docs/changelog.zh-CN.md](docs/changelog.zh-CN.md) |
 
-新画面的样图在 [samples/art-sample.html](samples/art-sample.html)（通过 `npm run dev` 打开），游戏里还没有使用。
+想在一页里看到游戏的全部图片：运行 `npm run dev`，打开 http://localhost:5180/samples/pictures.html（[源文件](samples/pictures.html)）。

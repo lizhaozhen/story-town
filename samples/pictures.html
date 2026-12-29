@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>pictures</title><style>body{background:#8fbf6a;margin:8px;font:11px sans-serif}figure{display:inline-block;margin:4px;text-align:center}</style><script type="module">
+import { ART, artUrl } from '/src/game/art.ts';
+const want = new RegExp(new URLSearchParams(location.search).get('q') ?? '.'), k = +(new URLSearchParams(location.search).get('k') ?? 1);
+for (const [key, a] of Object.entries(ART)) if (want.test(key)) { const f = document.createElement('figure'); const i = new Image(a.w*k, a.h*k); i.src = artUrl(key); i.onerror = () => { f.style.outline = '4px solid red'; }; f.append(i, document.createElement('br'), key); document.body.append(f); }
+</script>

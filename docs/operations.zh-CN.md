@@ -26,7 +26,7 @@
 | 基础路径 | [vite.config.ts](../vite.config.ts) 的 `base` | `./`，仓库叫什么名字都能用 |
 | 开发端口 | [vite.config.ts](../vite.config.ts) 的 `server.port` 和 `.claude/launch.json` | 5180 |
 | 任务数量、糖果目标 | [src/core/story.ts](../src/core/story.ts) | `QUESTS`、`CANDY_GOAL` |
-| 图片 | [src/game/art.ts](../src/game/art.ts) | 把某一项 SVG 换成自己的 |
+| 图片 | [src/game/art.ts](../src/game/art.ts) | 把某一项换成自己的 SVG；在 `/samples/pictures.html` 看全部图片，用 `?q=pig&k=2` 只看一部分（名字、放大倍数） |
 
 ## 部署到 GitHub Pages
 

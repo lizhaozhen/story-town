@@ -47,7 +47,8 @@ Everything runs in the browser. Without cloud saves there are no network calls a
 | [src/cloud/password.ts](../src/cloud/password.ts) | Suggests passwords |
 | [supabase](../supabase) | Database script and Edge Function |
 | [scripts](../scripts) | `dev:cloud` and `check:cloud` |
-| [src/game/art.ts](../src/game/art.ts) | All pictures as SVG strings, rendered to canvas |
+| [src/game/art.ts](../src/game/art.ts) | List of all pictures by name and size; turns them into canvases |
+| [src/game/pictures](../src/game/pictures) | The SVG drawings: `characters`, `houses`, `nature` (plants, items, ground, title view), and `brush` (fur, straw, grass, light) |
 | [src/game/layout.ts](../src/game/layout.ts) | Positions of houses, items, candies, scenery |
 | [src/game/WorldScene.ts](../src/game/WorldScene.ts) | Map, movement, pick-up, pigs, wolf finale |
 | [src/game/BuildScene.ts](../src/game/BuildScene.ts) | House building screen |

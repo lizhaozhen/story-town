@@ -12,7 +12,7 @@ English | [中文](decisions.zh-CN.md)
 | Working copy on the device | Cloud only | Play goes on without a network |
 | Original characters and art | Characters from a TV show or film | Those belong to others; the folk tale itself is free to use |
 | Both languages next to each other in the code | A translation library or files | One small helper; a missing translation is found by a test |
-| Pictures drawn in code | Image files | No downloads, sharp on tablets, easy to recolour |
+| Pictures drawn in code | Image files | No downloads, sharp on tablets, easy to recolour. Fur, straw and grass are drawn as many small strokes from a fixed random start, so they look the same every time |
 | Map positions in a TypeScript file | Tiled editor | One small map does not need an editor |
 | HTML for text and forms | Drawing them in Phaser | Better input, focus and accessibility |
 | Browser speech for now | macOS system voices; an open model such as Qwen3-TTS | The macOS licences found (older versions) allow system voices only for personal, non-commercial use, not for sharing. Qwen3-TTS (Apache 2.0) would be suitable; its 3.1 GB download was put off by the parent |
@@ -22,7 +22,6 @@ English | [中文](decisions.zh-CN.md)
 | Item | Plan |
 |---|---|
 | Connect the real Supabase project | [cloud-setup](cloud-setup.md), then `npm run check:cloud` |
-| New pictures | [Sample](../samples/art-sample.html) waits for approval; then all characters, houses, map and small movements |
 | A separate voice per character | Sample lines first, then all lines |
 | Recorded voices (parent or child) | Play an audio file per line, with browser speech as backup |
 | Background music | Original music with its own switch |

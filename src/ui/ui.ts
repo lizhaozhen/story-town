@@ -131,11 +131,16 @@ export const modalOpen = () => !!document.querySelector('.veil, .talk');
 export async function talk(art: string, name: string, lines: string[], pitch = 1.1): Promise<void> {
   const text = h('p', { className: 'say' });
   const next = h('button', { type: 'button', className: 'btn' }, t('继续', 'Next'));
-  const box = h('div', { className: 'talk', role: 'dialog', ariaLabel: name }, pic(art), h('div', {}, h('strong', {}, name), text), next);
+  const face = pic(art);
+  const box = h('div', { className: 'talk', role: 'dialog', ariaLabel: name }, face, h('div', {}, h('strong', {}, name), text), next);
   root().append(box);
   next.focus();
   for (const line of lines) {
     text.textContent = line;
+    // Start the little nod again for every line.
+    face.className = '';
+    void face.offsetWidth;
+    face.className = 'speak';
     speak(line, pitch);
     await new Promise<void>((done) => { box.onclick = () => { sfx.tap(); done(); }; });
   }

@@ -26,7 +26,7 @@ Two environment variables in [.env](../.env), both public and read when building
 | Base path | [vite.config.ts](../vite.config.ts) `base` | `./`, works under any repository name |
 | Dev port | [vite.config.ts](../vite.config.ts) `server.port` and `.claude/launch.json` | 5180 |
 | Task amounts, candy goal | [src/core/story.ts](../src/core/story.ts) | `QUESTS`, `CANDY_GOAL` |
-| Pictures | [src/game/art.ts](../src/game/art.ts) | Replace one SVG entry with your own |
+| Pictures | [src/game/art.ts](../src/game/art.ts) | Replace one entry with your own SVG; see them all at `/samples/pictures.html`, or some with `?q=pig&k=2` (name, enlargement) |
 
 ## Deploy to GitHub Pages
 

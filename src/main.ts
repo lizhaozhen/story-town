@@ -97,7 +97,7 @@ async function play(account: Account) {
 
     const [width, height] = size();
     game = new Phaser.Game({
-      type: Phaser.AUTO, parent: 'game', width, height, backgroundColor: '#a9dd8c', banner: false,
+      type: Phaser.AUTO, parent: 'game', width, height, backgroundColor: '#7db557', banner: false,
       scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr },
       physics: { default: 'arcade' },
       audio: { noAudio: true },

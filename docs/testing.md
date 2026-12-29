@@ -2,7 +2,7 @@ English | [中文](testing.zh-CN.md)
 
 # Testing and performance
 
-`npm test` runs 48 tests in 6 files, without a browser.
+`npm test` runs 50 tests in 7 files, without a browser.
 
 | File | Covers |
 |---|---|
@@ -11,7 +11,8 @@ English | [中文](testing.zh-CN.md)
 | [tests/sync.test.ts](../tests/sync.test.ts) | Upload timing, two devices at once, no network, newer game version |
 | [tests/cloud.test.ts](../tests/cloud.test.ts) | Create, log in, lock, recover, remove; a second player cannot read or change the first; weak passwords; secret keys |
 | [tests/i18n.test.ts](../tests/i18n.test.ts) | Every Chinese text in the code has an English one; switching; English password suggestions |
-| [tests/layout.test.ts](../tests/layout.test.ts) | Item counts, unique ids, no item inside a tree, pond or house |
+| [tests/layout.test.ts](../tests/layout.test.ts) | Item counts, unique ids, no item inside or behind a tree, or in a pond or house |
+| [tests/art.test.ts](../tests/art.test.ts) | Every picture is well formed and the same each time; every name used in the code exists |
 
 Tests create their own data; there is no seed script. [tests/fake-supabase.ts](../tests/fake-supabase.ts) runs the real database script in real Postgres (PGlite) and the real Edge Function code, but only imitates Supabase Auth and its gateway.
 
@@ -20,6 +21,8 @@ Tests create their own data; there is no seed script. [tests/fake-supabase.ts](.
 In the Claude desktop browser (Chromium), with `npm run dev:cloud`: a version 1 player was given a password and kept their progress; a second session added candies during play and both sides kept everything; no network, leaving, logging in again and uploading; locking after 5 wrong passwords; recovery code; staying logged in after a reload; a new player from the first line to the end (375 x 812 for most of it). A script steered: the otter walked to each item, dialogue buttons were clicked, house pieces were placed by a simulated tap.
 
 In English: a new player from the first line to the end, with no Chinese left on screen or in the 42 lines sent to the voice; switching back to Chinese during the game; title and menu at 375 x 812.
+
+New pictures: the story to the end twice, at about 1050 x 1040 and at 1024 x 768 (steered by a script); title, building and sticker book at 375 x 812; every face of the wolf at the right moment.
 
 **Not checked**: a real Supabase project, a real iPad or phone, Safari and Firefox, how voice and sounds are heard, the deploy workflow on GitHub, printing the recovery code.
 
@@ -35,8 +38,8 @@ Measured from `npm run build`, version 0.2.0, cloud saves off. Turning them on a
 
 | File | Size | Gzip |
 |---|---|---|
-| JavaScript (mostly Phaser) | 1,272 kB | 356 kB |
-| CSS | 6.8 kB | 2.2 kB |
+| JavaScript (mostly Phaser) | 1,313 kB | 370 kB |
+| CSS | 8.1 kB | 2.6 kB |
 | HTML | 0.8 kB | 0.5 kB |
 
-Frame rate has not been measured, because the test window was limited in the background. Next: measure on the child's own tablet.
+Measured on a MacBook with M1 and 8 GB, in the Claude desktop browser: drawing all 83 pictures takes about 0.4 s and they use about 61 MB of memory; the map runs at 60 frames per second at 1024 x 768 with double pixel density. Next: measure on the child's own tablet.
