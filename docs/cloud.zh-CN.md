@@ -70,7 +70,7 @@ erDiagram
 | `id` | uuid，主键 | Supabase Auth 用户 |
 | `name` | text，1～8 个字符 | 玩家名 |
 | `avatar` | text，6 选 1 | 头像 |
-| `progress` | jsonb，必须是含 `version` 的对象，最多 8,192 字节 | 存档，见[存档数据](save-data.zh-CN.md) |
+| `progress` | jsonb，必须是含 `version` 的对象，最多 8,192 字节 | 所有故事的存档，见[存档数据](save-data.zh-CN.md)。全部找到时约 1,200 字节 |
 | `revision` | bigint，默认 1 | 每次更新由触发器加一 |
 | `created_at`、`updated_at` | timestamptz，默认 `now()` | 时间 |
 
@@ -105,10 +105,12 @@ sequenceDiagram
   else 另一台设备先写了
     C-->>G: 没有匹配的行
     G->>C: 重新读取
-    G->>G: mergeSaves
+    G->>G: mergeProgress
     G->>C: 更新，条件 revision = 8
   end
 ```
+
+每个故事单独合并：
 
 | 合并内容 | 规则 |
 |---|---|
@@ -116,6 +118,9 @@ sequenceDiagram
 | 找到的东西（`found`） | 同一轮：两台设备的都保留；不同轮：用较新一轮的 |
 | 故事 | 重玩次数（`round`）多的优先，然后是章节靠后的，然后是步骤靠后的 |
 | 同一座房子的材料 | 两台设备的全部保留，最多到需要的数量 |
+| 煮好的药水（`brewed`）、大信号的魔法（`helped`） | 跟随被采用的那份故事；同一轮同一章时取较大的数 |
+| 茶杯（`cups`） | 同一轮：两台设备的都保留；否则跟随被采用的那份故事 |
+| 点亮的灯笼（`lit`） | 同一轮同一章：两台设备的都保留；否则跟随被采用的那份故事 |
 | 位置、选择 | 跟随被采用的那份故事；一样时用本机的 |
 
 新版本游戏写的存档，旧版本不会读取，也不会覆盖，会提示刷新网页。

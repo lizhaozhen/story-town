@@ -6,7 +6,7 @@ const KEY = 'story-town:lang';
 function apply(lang: Lang) {
   setLang(lang);
   document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
-  document.title = t('故事小镇 · 三只小猪', 'Story Town · The Three Little Pigs');
+  document.title = t('故事小镇', 'Story Town');
 }
 
 /** Chinese unless English was chosen before. */

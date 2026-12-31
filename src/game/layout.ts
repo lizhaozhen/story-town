@@ -1,7 +1,8 @@
 /** Where everything stands on the map. All positions are in world pixels. */
 import { CANDY_TOTAL, SPARE_ITEMS, QUESTS, WORLD, type Material } from '../core/story';
 
-export interface Spot { x: number; y: number }
+import type { Spot } from './WalkScene';
+export type { Spot };
 export interface Item extends Spot { id: string }
 
 /** Bottom centre of each house, in story order. */

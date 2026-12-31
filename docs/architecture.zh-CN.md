@@ -5,10 +5,13 @@
 ```mermaid
 flowchart LR
   UI[HTML 界面 src/ui] --> Main[src/main.ts]
-  Main --> Game[Phaser 场景 src/game]
+  Main --> Game[Phaser 场景 src/game、src/magic]
+  Main --> Page[数字岛 src/math，普通网页]
+  Page --> UI
+  Page --> Session
   Game --> UI
   Game --> Session[Session]
-  Session --> Rules[故事规则 src/core]
+  Session --> Rules[Progress：每个故事的规则]
   Session --> Store[AccountStore]
   Store --> LS[(localStorage)]
   Main --> Sync[CloudSync]
@@ -35,10 +38,11 @@ flowchart LR
 
 | 文件 | 职责 |
 |---|---|
-| [src/main.ts](../src/main.ts) | 入口：启动和关闭游戏，处理窗口大小变化 |
-| [src/core/story.ts](../src/core/story.ts) | 规则、任务台词、存档类型、存档修复 |
+| [src/main.ts](../src/main.ts) | 入口：先选玩家，再选故事，然后启动这个故事的场景；负责关闭场景和处理窗口大小变化 |
+| [src/core/progress.ts](../src/core/progress.ts) | 一个玩家的全部进度：每个故事一份存档；负责转换、合并和比较 |
+| [src/core/story.ts](../src/core/story.ts) | 三只小猪：规则、任务台词、存档类型、存档修复 |
 | [src/core/accounts.ts](../src/core/accounts.ts) | 账号、localStorage、存档码 |
-| [src/core/session.ts](../src/core/session.ts) | 当前玩家的存档，每次变化都写入 |
+| [src/core/session.ts](../src/core/session.ts) | 当前玩家的进度，每次变化都写入。`game(id)` 只把一个故事自己的部分交给它 |
 | [src/core/i18n.ts](../src/core/i18n.ts) | `t('中文', 'English')`：两种语言在代码里并排写 |
 | [src/ui/language.ts](../src/ui/language.ts) | 切换并记住语言 |
 | [src/core/sync.ts](../src/core/sync.ts) | 什么时候上传、冲突、重试；不含 Supabase 代码 |
@@ -49,19 +53,68 @@ flowchart LR
 | [scripts](../scripts) | `dev:cloud` 和 `check:cloud` |
 | [src/game/art.ts](../src/game/art.ts) | 全部图片的名字和尺寸清单；渲染成 canvas |
 | [src/game/pictures](../src/game/pictures) | SVG 画面：`characters`（角色）、`houses`（房子）、`nature`（植物、物品、地面、标题背景）、`props`（小动物、信、画、帐篷、食物、气泡）和 `brush`（毛发、稻草、草叶、光影） |
-| [src/game/layout.ts](../src/game/layout.ts) | 房子、材料、糖果、景物的位置 |
-| [src/game/WorldScene.ts](../src/game/WorldScene.ts) | 地图、移动、捡东西、所有剧情 |
-| [src/game/Guide.ts](../src/game/Guide.ts) | 等待的朋友头上的气泡，和带路的小鸟 |
+| [src/game/WalkScene.ts](../src/game/WalkScene.ts) | 两张地图共用的部分：走路、镜头、眨眼、保存位置、点朋友、剧情里的镜头移动 |
+| [src/game/layout.ts](../src/game/layout.ts) | 三只小猪：房子、材料、糖果、景物的位置 |
+| [src/game/WorldScene.ts](../src/game/WorldScene.ts) | 三只小猪：地图、捡东西、所有剧情 |
+| [src/game/Guide.ts](../src/game/Guide.ts) | 等待的朋友头上的气泡，和带路的小鸟或发光树叶 |
 | [src/game/Ducks.ts](../src/game/Ducks.ts) | 鸭妈妈和跟着小水獭走的小鸭子 |
 | [src/game/BuildScene.ts](../src/game/BuildScene.ts) | 盖房子界面 |
+| [src/magic/story.ts](../src/magic/story.ts) | 云朵魔法学校：规则、存档类型、修复、合并 |
+| [src/magic/signs.ts](../src/magic/signs.ts) | 魔法符号，以及跟随手指画线；不含网页和 Phaser 代码 |
+| [src/magic/potion.ts](../src/magic/potion.ts) | 配方、放材料、计算勺子转了几圈；不含网页和 Phaser 代码 |
+| [src/magic/flight.ts](../src/magic/flight.ts) | 星星和云朵飞在哪里，以及漏掉星星后的帮助；不含 Phaser 代码 |
+| [src/magic/night.ts](../src/magic/night.ts) | 影子躲在哪里，以及光在一个影子上停了多久；不含 Phaser 代码 |
+| [src/magic/layout.ts](../src/magic/layout.ts) | 花园里的位置，以及穿过大门的路线 |
+| [src/magic/MagicScene.ts](../src/magic/MagicScene.ts) | 花园地图和剧情 |
+| [src/magic/FlyScene.ts](../src/magic/FlyScene.ts) | 飞行：飞行课，以及把光送上高塔 |
+| [src/magic/NightScene.ts](../src/magic/NightScene.ts) | 一圈光和四个影子 |
+| [src/magic/SignalScene.ts](../src/magic/SignalScene.ts) | 歌声或彩虹，以及毛毛雨的妈妈 |
+| [src/magic/stage.ts](../src/magic/stage.ts) | 这三个场景共用的部分：盖在隐藏的地图上、适应各种屏幕的全屏画面 |
+| [src/magic/games.ts](../src/magic/games.ts) | 小游戏：给大门挠痒痒、画符号、煮药水 |
+| [src/magic/pictures.ts](../src/magic/pictures.ts) | 云朵魔法学校的 SVG 画面：场景、小枫、苔奶奶、灯笼 |
+| [src/magic/lessons.ts](../src/magic/lessons.ts) | 第 2 和第 3 章的 SVG 画面：扣扣、风阿姨、厨房、扫帚、天上的星星 |
+| [src/magic/dragons.ts](../src/magic/dragons.ts) | 第 4 和第 5 章的 SVG 画面：毛毛雨、他的妈妈、影子、茶杯、夜晚、信号和礼物 |
+| [src/math/story.ts](../src/math/story.ts) | 数字岛：关卡、星星、存档类型、修复、合并 |
+| [src/math/questions.ts](../src/math/questions.ts) | 随机出所有的题；不含网页代码 |
+| [src/math/tale.ts](../src/math/tale.ts) | 故事文字 |
+| [src/math/play.ts](../src/math/play.ts) | 屏幕上的一关，以及 7 种答题方式 |
+| [src/math/figures.ts](../src/math/figures.ts) | 网页上的图形、时钟和图形画 |
+| [src/math/IslandMap.ts](../src/math/IslandMap.ts) | 小岛地图、年龄、成绩、剧情 |
+| [src/math/pictures.ts](../src/math/pictures.ts) | 数字岛的 SVG 画面 |
+| [src/math/math.css](../src/math/math.css) | 数字岛的样式 |
 | [src/ui/ui.ts](../src/ui/ui.ts) | HTML 界面：任务栏、对话、菜单 |
+| [src/ui/stories.ts](../src/ui/stories.ts) | `STORIES`：每个故事的名字、封面、任务、糖果和贴纸；选故事的页面 |
 | [src/ui/games.ts](../src/ui/games.ts) | 绘本页面和小游戏：砖头图案、关门窗、煮汤 |
 | [src/ui/accounts.ts](../src/ui/accounts.ts) | 标题页：创建、登录、找回、管理玩家 |
 | [src/ui/sound.ts](../src/ui/sound.ts) | 合成音效和浏览器语音 |
 | [src/ui/dom.ts](../src/ui/dom.ts) | 创建元素的小工具 |
 | [src/style.css](../src/style.css) | 样式 |
 
-`src/core` 不依赖 Phaser 和网页，可以单独测试。规则函数接收一个存档，返回新存档；如果这一步不允许，就返回原对象。
+`src/core`，以及 `src/magic` 里的 `story.ts`、`signs.ts`、`potion.ts`、`flight.ts` 和 `night.ts`，`src/math` 里的 `story.ts` 和 `questions.ts`，都不依赖 Phaser 和网页，可以单独测试。规则函数接收一个存档，返回新存档；如果这一步不允许，就返回原对象。
+
+## 从标题页到故事
+
+```mermaid
+flowchart LR
+  T[标题页：玩家] --> P[play：会话和同步] --> C[choose：showStories]
+  C -->|pigs| W[WorldScene]
+  C -->|magic| M[MagicScene]
+  C -->|math| I[IslandMap]
+  I -->|一关| Q[playLevel]
+  Q --> I
+  I -->|菜单：换一个故事| C
+  M -->|第 3 和第 5 章| F[FlyScene]
+  M -->|第 4 章| N[NightScene]
+  M -->|第 5 章| G[SignalScene]
+  F --> M
+  N --> M
+  G --> M
+  W -->|菜单：换一个故事| C
+  M -->|菜单：换一个故事| C
+  C -->|换一个玩家| T
+```
+
+**增加一个故事：** 写好规则和存档类型，在 [progress.ts](../src/core/progress.ts) 的 `Progress` 里加上它的部分，在 `STORIES` 里加一项，写一个继承 `WalkScene` 的场景，并把场景加到 [main.ts](../src/main.ts) 的 `SCENES`。不用 Phaser 的故事在那里有自己的启动函数，例如 `startIslands`；它的图片在 [art.ts](../src/game/art.ts) 里标上 `page`，就不会为它们生成 canvas。类型检查会指出还缺哪些地方。只有现有部分换了位置时，才提高 `PROGRESS_VERSION`。
 
 ## 捡东西的流程
 
@@ -75,7 +128,7 @@ sequenceDiagram
   W->>R: collectMaterial(save, id)
   R-->>W: 新存档
   W->>S: set(save)
-  S->>A: updateSave(id, save)
+  S->>A: updateSave(id, progress)
   A->>A: 写入 localStorage
   S->>H: update(save)
 ```

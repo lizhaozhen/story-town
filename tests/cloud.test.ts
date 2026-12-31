@@ -4,7 +4,10 @@ import { newRecoveryCode, weakPassword } from '../supabase/functions/player/inde
 import { Cloud } from '../src/cloud/cloud';
 import { publicKey } from '../src/cloud/key';
 import { suggestPassword } from '../src/cloud/password';
-import { collectCandy, newSave } from '../src/core/story';
+import { newProgress, type Progress } from '../src/core/progress';
+import { collectCandy } from '../src/core/story';
+
+const candy = (p: Progress, id: string): Progress => ({ ...p, pigs: collectCandy(p.pigs, id) });
 import { FAKE_KEY, fakeSupabase } from './fake-supabase';
 
 let fake: Awaited<ReturnType<typeof fakeSupabase>>;
@@ -22,26 +25,26 @@ const PW = 'mao-yu-4827';
 describe('cloud players', () => {
   it('continue on another computer with name and password', async () => {
     const one = device();
-    const made = await one.cloud.create('小米', PW, 'wolf', collectCandy(newSave(), 'candy-1'));
+    const made = await one.cloud.create('小米', PW, 'wolf', candy(newProgress(), 'candy-1'));
     const api = one.cloud.api(made.player.id);
-    expect(await api.write(collectCandy(made.player.save, 'candy-2'), (await api.load()).revision)).toBe(2);
+    expect(await api.write(candy(made.player.save, 'candy-2'), (await api.load()).revision)).toBe(2);
     const two = device();
     const there = await two.cloud.login('小米', PW);
-    expect(there.player).toMatchObject({ id: made.player.id, name: '小米', avatar: 'wolf', save: { candies: ['candy-1', 'candy-2'] } });
+    expect(there.player).toMatchObject({ id: made.player.id, name: '小米', avatar: 'wolf', save: { pigs: { candies: ['candy-1', 'candy-2'] } } });
     expect(two.cloud.current()).toBe(made.player.id);
   });
 
   it('refuse a write based on an old revision', async () => {
     const d = device();
-    const { player } = await d.cloud.create('小米', PW, 'otter', newSave());
+    const { player } = await d.cloud.create('小米', PW, 'otter', newProgress());
     const api = d.cloud.api(player.id);
-    expect(await api.write(newSave(), 1)).toBe(2);
-    expect(await api.write(newSave(), 1)).toBeNull();
+    expect(await api.write(newProgress(), 1)).toBe(2);
+    expect(await api.write(newProgress(), 1)).toBeNull();
   });
 
   it('never keep the password on the device', async () => {
     const d = device();
-    await d.cloud.create('小米', PW, 'otter', newSave());
+    await d.cloud.create('小米', PW, 'otter', newProgress());
     expect([...d.storage.m.values()].join()).not.toContain(PW);
     await d.cloud.logout();
     expect(d.storage.m.size).toBe(0);
@@ -50,7 +53,7 @@ describe('cloud players', () => {
   it('log out on the device even without a network', async () => {
     let online = true;
     const d = device((i, init) => (online ? fake.fetch(i, init) : Promise.reject(new TypeError('offline'))));
-    const { player } = await d.cloud.create('小米', PW, 'otter', newSave());
+    const { player } = await d.cloud.create('小米', PW, 'otter', newProgress());
     online = false;
     await expect(d.cloud.api(player.id).load()).rejects.toMatchObject({ code: 'offline' });
     await expect(d.cloud.login('小米', PW)).rejects.toMatchObject({ code: 'offline' });
@@ -60,15 +63,15 @@ describe('cloud players', () => {
   });
 
   it('have unique names, also in other spellings', async () => {
-    await device().cloud.create('Emma', PW, 'otter', newSave());
-    await expect(device().cloud.create('emma', PW, 'otter', newSave())).rejects.toMatchObject({ code: 'taken' });
-    await expect(device().cloud.create('Ｅｍｍａ', PW, 'otter', newSave())).rejects.toMatchObject({ code: 'taken' });
+    await device().cloud.create('Emma', PW, 'otter', newProgress());
+    await expect(device().cloud.create('emma', PW, 'otter', newProgress())).rejects.toMatchObject({ code: 'taken' });
+    await expect(device().cloud.create('Ｅｍｍａ', PW, 'otter', newProgress())).rejects.toMatchObject({ code: 'taken' });
     expect((await fake.db.query('select 1 from auth.users')).rows).toHaveLength(1);
   });
 
   it('are locked after five wrong passwords, and the recovery code opens them again', async () => {
     const d = device();
-    const { recoveryCode } = await d.cloud.create('小米', PW, 'otter', newSave());
+    const { recoveryCode } = await d.cloud.create('小米', PW, 'otter', newProgress());
     for (let i = 0; i < 5; i++) await expect(device().cloud.login('小米', `wrong-${i}`)).rejects.toMatchObject({ code: 'wrong' });
     const calls = fake.signInCalls();
     await expect(device().cloud.login('小米', PW)).rejects.toMatchObject({ code: 'locked', seconds: 900 });
@@ -89,14 +92,14 @@ describe('cloud players', () => {
   });
 
   it('counts tries that arrive at the same moment', async () => {
-    await device().cloud.create('小米', PW, 'otter', newSave());
+    await device().cloud.create('小米', PW, 'otter', newProgress());
     const calls = fake.signInCalls();
     await Promise.allSettled(Array.from({ length: 20 }, (_, i) => device().cloud.login('小米', `wrong-${i}`)));
     expect(fake.signInCalls() - calls).toBe(5);
   });
 
   it('forgets wrong tries after a correct login', async () => {
-    await device().cloud.create('小米', PW, 'otter', newSave());
+    await device().cloud.create('小米', PW, 'otter', newProgress());
     for (let round = 0; round < 2; round++) {
       for (let i = 0; i < 4; i++) await expect(device().cloud.login('小米', 'wrong-pass')).rejects.toMatchObject({ code: 'wrong' });
       await device().cloud.login('小米', PW);
@@ -108,14 +111,14 @@ describe('cloud players', () => {
   });
 
   it('can get a recovery code by hand, as described in docs/cloud-setup.md', async () => {
-    await device().cloud.create('Emma', PW, 'otter', newSave());
+    await device().cloud.create('Emma', PW, 'otter', newProgress());
     await fake.db.exec(readFileSync('docs/cloud-setup.md', 'utf8').match(/```sql\n([\s\S]*?)```/)![1].replace('<16 characters>', 'ABCDEFGH23456789').replace('<player name>', 'Emma'));
     expect((await device().cloud.recover('Emma', 'ABCD-EFGH-2345-6789', 'gou-shu-1938')).player.name).toBe('Emma');
   });
 
   it('can be removed, with the password', async () => {
     const d = device();
-    const { player } = await d.cloud.create('小米', PW, 'otter', newSave());
+    const { player } = await d.cloud.create('小米', PW, 'otter', newProgress());
     await expect(d.cloud.removePlayer(player.id, '小米', 'wrong-pass')).rejects.toMatchObject({ code: 'wrong' });
     await d.cloud.removePlayer(player.id, '小米', PW);
     for (const t of ['auth.users', 'public.players', 'private.logins']) expect((await fake.db.query(`select 1 from ${t}`)).rows).toEqual([]);
@@ -124,8 +127,8 @@ describe('cloud players', () => {
 
 describe('database rules', () => {
   it('a player reaches only their own row, and only its progress', async () => {
-    const a = (await device().cloud.create('甲', PW, 'otter', newSave())).player.id;
-    const b = (await device().cloud.create('乙', PW, 'otter', newSave())).player.id;
+    const a = (await device().cloud.create('甲', PW, 'otter', newProgress())).player.id;
+    const b = (await device().cloud.create('乙', PW, 'otter', newProgress())).player.id;
     const mine = <T = unknown>(sql: string) => fake.as<T>('authenticated', a, sql);
     expect(await mine('select id from public.players')).toEqual([{ id: a }]);
     expect(await mine(`select id from public.players where id = '${b}'`)).toEqual([]);
@@ -143,15 +146,15 @@ describe('database rules', () => {
 
   it('the client cannot open another player, whatever id it asks for', async () => {
     const d = device();
-    await d.cloud.create('甲', PW, 'otter', newSave());
-    const b = (await device().cloud.create('乙', PW, 'otter', newSave())).player.id;
+    await d.cloud.create('甲', PW, 'otter', newProgress());
+    const b = (await device().cloud.create('乙', PW, 'otter', newProgress())).player.id;
     await expect(d.cloud.api(b).load()).rejects.toMatchObject({ code: 'signed-out' });
   });
 
   it('limits new players per hour', async () => {
     await fake.db.exec(`insert into auth.users select gen_random_uuid(), 'u' || n from generate_series(1, 20) n;
       insert into public.players (id, name, avatar, progress) select id, left(email, 8), 'otter', '{"version":2}' from auth.users;`);
-    await expect(device().cloud.create('小米', PW, 'otter', newSave())).rejects.toMatchObject({ code: 'busy' });
+    await expect(device().cloud.create('小米', PW, 'otter', newProgress())).rejects.toMatchObject({ code: 'busy' });
   });
 });
 

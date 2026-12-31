@@ -45,6 +45,7 @@ const ICONS = {
   build: '<path d="M46 34l10 8l-24 30l-10 -8z" fill="#a27850"/><path d="M36 22l12 -8l30 22l-9 13l-13 -9l-8 -8q-6 -2 -12 -10z" fill="#8f9bb0"/>',
   alert: '<path d="M50 16v32" stroke="#c4392c" stroke-width="13" stroke-linecap="round"/><circle cx="50" cy="69" r="7.5" fill="#c4392c"/>',
   home: '<path d="M50 72C6 42 26 10 50 32C74 10 94 42 50 72z" fill="#e8485f"/>',
+  draw: '<path d="M22 66Q34 30 46 48T72 34" stroke="#f0962e" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M76 10l3 8l8 3l-8 3l-3 8l-3 -8l-8 -3l8 -3z" fill="#f5c542"/>',
   duck: '<g transform="translate(16 6) scale(.86)"><path d="M10 48q-2 -8 4 -12q8 8 16 8q22 -4 32 8q2 16 -20 18q-28 2 -32 -22z" fill="#f7c93e"/><circle cx="50" cy="28" r="18" fill="#ffd64f"/><path d="M66 26q10 1 12 6q-6 5 -14 2z" fill="#f0962e"/><circle cx="55" cy="24" r="3.6" fill="#2b1a12"/></g>',
 };
 export type BubbleIcon = keyof typeof ICONS;

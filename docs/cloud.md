@@ -70,7 +70,7 @@ erDiagram
 | `id` | uuid, primary key | The Supabase Auth user |
 | `name` | text, 1-8 characters | Player name |
 | `avatar` | text, one of 6 | Avatar |
-| `progress` | jsonb, object with `version`, at most 8,192 bytes | The save, see [save-data](save-data.md) |
+| `progress` | jsonb, object with `version`, at most 8,192 bytes | The saves of all stories, see [save-data](save-data.md). With everything found: about 1,200 bytes |
 | `revision` | bigint, default 1 | Raised by a trigger on every update |
 | `created_at`, `updated_at` | timestamptz, default `now()` | Times |
 
@@ -105,10 +105,12 @@ sequenceDiagram
   else another device was first
     C-->>G: no row
     G->>C: read again
-    G->>G: mergeSaves
+    G->>G: mergeProgress
     G->>C: update where revision = 8
   end
 ```
+
+Every story is merged on its own:
 
 | Merged part | Rule |
 |---|---|
@@ -116,6 +118,9 @@ sequenceDiagram
 | Things found (`found`) | Everything from both devices in the same round; otherwise those of the later round |
 | Story | The later replay (`round`), then the later chapter, then the later step |
 | Materials for the same house | Everything from both devices, up to the number needed |
+| Potions cooked (`brewed`), spells for the signal (`helped`) | Follow the story used; in the same round and chapter that is the higher number |
+| Teacups (`cups`) | Everything from both devices in the same round; otherwise those of the story used |
+| Lit lanterns (`lit`) | Everything from both devices in the same round and chapter; otherwise those of the story used |
 | Position, choices | From the device whose story is used; when equal, this device |
 
 A save written by a newer game version is never read or overwritten; the player is asked to reload the page.

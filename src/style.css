@@ -91,6 +91,33 @@ button.task { pointer-events: auto; text-align: left; }
 @keyframes flap { to { transform: translate(-50%, -50%) rotate(5deg) scale(1.06); } }
 @keyframes plop { to { transform: translateY(74px) scale(.5); opacity: 0; } }
 @keyframes wobble { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+h1.small { font-size: clamp(32px, 6vw, 48px); }
+.stories { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; width: min(1140px, 100%); }
+.story { flex: 1 1 290px; max-width: 390px; display: grid; gap: 4px; justify-items: center; padding: 12px 12px 14px; border: 0; border-radius: 24px; background: var(--paper); box-shadow: var(--lift); }
+.story:active { transform: translateY(3px); } .story strong { font-size: 24px; color: var(--orange); } .story .book-scene { width: 100%; height: clamp(120px, 28vh, 210px); }
+.story .book-scene > :not(.book-back) { max-height: 82%; max-width: 30%; }
+.gate-face .hole { border-radius: 50%; } .gate-face { width: min(330px, 70vw); } .gate-face .hole { width: 24%; } .tickle-0 { left: 14%; top: 68%; } .tickle-1 { left: 86%; top: 62%; } .tickle-2 { left: 50%; top: 9%; }
+.sign-row { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 10px; } .sign-lamp { width: 92px; filter: brightness(calc(.6 + var(--light, .5) * .8)); }
+.sign { width: min(340px, 62vw, 48vh); border-radius: 24px; background: radial-gradient(#4a5596, #2f376d); touch-action: none; cursor: crosshair; }
+.sign path { fill: none; stroke-linecap: round; stroke-linejoin: round; } .sign-way { stroke: #ffffff40; stroke-width: 30; }
+.sign-glow { stroke: #ffd96866; stroke-width: 30; } .sign-ink { stroke: #ffe89a; stroke-width: 13; }
+.sign-dot { fill: #aab3e6; } .sign-dot.lit { fill: #fff6cf; } .sign-dot.next { fill: #ffb938; stroke: #fff; stroke-width: 4; animation: beat .7s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.sign.done .sign-ink { stroke: #fffbe0; } .sign.done .sign-glow { stroke: #ffd968bb; } .sign.done .sign-dot { opacity: 0; }
+.card .btn + .hint-text { margin-top: 14px; }
+.recipe { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 10px; padding: 0; list-style: none; }
+.recipe li { display: flex; align-items: center; gap: 1px; padding: 5px 8px; border: 3px dashed var(--line); border-radius: 14px; background: #fff; } .recipe li.now { border: 3px solid var(--orange); box-shadow: 0 0 0 3px #ffd96888; } .recipe li.done { border-style: solid; background: #e6f4d4; }
+.recipe img { width: clamp(20px, 5vw, 30px); opacity: .45; } .recipe .now img { opacity: .6; } .recipe img.in { opacity: 1; }
+.kitchen { position: relative; height: clamp(170px, 36vh, 300px); margin-bottom: 12px; overflow: hidden; border-radius: 18px; } .kitchen.stirring { touch-action: none; cursor: grab; }
+.cauldron { position: absolute; left: 50%; bottom: 4px; height: 62%; transform: translateX(-50%); } .kitchen .drop { top: 4%; z-index: 1; }
+.spoon { position: absolute; left: 50%; bottom: 31%; height: 54%; z-index: 1; clip-path: inset(0 0 24% 0); transform: translate(calc(-50% + var(--x, .5) * 55px), calc(var(--y, 0) * 12px)) rotate(calc(var(--x, .5) * 14deg)); }
+.shelf { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; } .shelf .choice.small { width: auto; padding: 6px 2px; font-size: clamp(12px, 3.2vw, 16px); } .shelf .choice.small img { height: clamp(36px, 9vw, 54px); } .shelf.stir, .shelf:has(> .btn) { display: flex; gap: 14px; align-items: center; justify-content: center; } .shelf { min-height: 104px; } .shelf .btn { flex: none; }
+.soap { position: absolute; bottom: 45%; width: calc(64px * var(--s, 1)); margin-left: -32px; padding: 0; border: 0; background: none; opacity: 0; animation: rise 4s linear infinite; } .soap img { width: 100%; display: block; }
+.hiccup { animation: hiccup .8s infinite; }
+.signal-bar { position: absolute; top: max(14px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100% - 24px); padding: 8px 12px 8px 20px; border-radius: 16px; background: var(--paper); box-shadow: var(--lift); font-size: 20px; font-weight: 700; } .signal-bar[hidden] { display: none; } .signal-bar .btn { flex: none; }
+.fly-bar { display: flex; align-items: center; gap: 10px; } .fly-bar[hidden] { display: none; } .fly-bar img { height: 30px; }
+@keyframes rise { 0% { opacity: 0; transform: translateY(20px) scale(.5); } 12% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; transform: translate(14px, -180px); } }
+@keyframes hiccup { 0%, 40%, 100% { translate: 0 0; } 15% { translate: 0 -34px; } }
+@keyframes beat { to { transform: scale(1.35); } }
 progress { width: 100%; height: 22px; accent-color: var(--orange); }
 .choices { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .choice { width: 170px; padding: 14px; border: 3px solid var(--line); border-radius: 20px; background: linear-gradient(#fff, #fff3d8); font-size: 20px; font-weight: 700; display: grid; justify-items: center; gap: 8px; }
@@ -107,8 +134,10 @@ figure.got { border-style: solid; background: #fff; font-weight: 700; } figure.g
 @keyframes drop { from { transform: translate(-50%, -30px); opacity: 0; } }
 @media (max-width: 560px) {
   .talk { flex-wrap: wrap; gap: 10px; } .talk img { height: 104px; margin-top: -40px; } .talk > .btn { width: 100%; } .say { font-size: 20px; }
+  .title:has(.stories) { padding-top: 72px; }
   .toast { top: 136px; font-size: 18px; }
   .choice { width: 130px; padding: 10px; } .choice img { height: 74px; } .task { width: 100%; font-size: 18px; } .chip { padding: 4px 9px; font-size: 14px; }
 }
 @media (max-height: 480px) { .talk img { height: 104px; margin-top: -30px; } .say { font-size: 19px; } .card { padding: 14px; } .choice img { height: 60px; } }
-@media (prefers-reduced-motion: reduce) { .toast, .talk img.speak, .hole, .wobble { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .toast, .talk img.speak, 
+  .hole, .wobble, .sign-dot.next, .hiccup { animation: none; } .soap { animation: none; opacity: 1; } }

@@ -8,15 +8,18 @@ import type { BubbleIcon } from './pictures/props';
 const PATIENCE = 12000;
 type Img = Phaser.GameObjects.Image;
 
-/** Shows the way without arrows: bubbles over the friends who are waiting, and a small bird that flies ahead. */
+/** Who flies ahead. Each has a second picture ending in `-down`, for moving wings. */
+export type GuideFace = 'bird' | 'glowleaf';
+
+/** Shows the way without arrows: bubbles over the friends who are waiting, and a small guide that flies ahead. */
 export class Guide {
   private bird: Img;
   private bubbles: Img[];
   private since = 0;
   private flying = false;
 
-  constructor(private scene: Phaser.Scene, friends: number) {
-    this.bird = scene.add.image(0, 0, 'bird').setScale(1 / ART_SCALE).setDepth(9000).setVisible(false);
+  constructor(private scene: Phaser.Scene, friends: number, private face: GuideFace) {
+    this.bird = scene.add.image(0, 0, face).setScale(1 / ART_SCALE).setDepth(9000).setVisible(false);
     this.bubbles = Array.from({ length: friends }, () => scene.add.image(0, 0, 'bubble-talk').setOrigin(0.5, 1).setScale(1 / ART_SCALE).setDepth(8900).setVisible(false));
   }
 
@@ -45,7 +48,7 @@ export class Guide {
       b.setVisible(!!w);
       if (w) b.setTexture(`bubble-${w.icon}`).setPosition(w.at.x + 34, w.at.y - w.at.displayHeight + 6 + Math.sin(time / 300 + i) * 4);
     });
-    if (this.bird.visible) this.bird.setTexture(Math.floor(time / 130) % 2 ? 'bird' : 'bird-down');
+    if (this.bird.visible) this.bird.setTexture(Math.floor(time / 130) % 2 ? this.face : `${this.face}-down`);
     if (!target) { if (this.flying) this.leave(); return; }
     this.since += delta;
     if (this.since > PATIENCE && !this.flying) this.call(player);

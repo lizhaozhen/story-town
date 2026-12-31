@@ -190,9 +190,6 @@ const isItemId = (id: string, prefix: string, count: number) => {
 
 const isFind = (id: string) => Object.entries(FINDS).some(([kind, count]) => isItemId(id, kind, count));
 
-/** Written by a newer version of the game: it must not be read, and above all not overwritten. */
-export const isFromNewerGame = (raw: unknown): boolean => isObj(raw) && typeof raw.version === 'number' && raw.version > SAVE_VERSION;
-
 /** Turn untrusted data (storage, an imported code or the cloud) into a valid save. */
 export function sanitizeSave(raw: unknown): Save {
   const d = newSave();

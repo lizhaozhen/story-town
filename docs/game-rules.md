@@ -1,6 +1,8 @@
 English | [中文](game-rules.zh-CN.md)
 
-# Game rules
+# Game rules: The Three Little Pigs
+
+The rules of the second story are in [magic-school](magic-school.md), those of the third in [number-island](number-island.md).
 
 Source: [src/core/story.ts](../src/core/story.ts), [src/game/WorldScene.ts](../src/game/WorldScene.ts), [src/ui/games.ts](../src/ui/games.ts).
 

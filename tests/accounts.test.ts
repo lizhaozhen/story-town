@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { AccountStore, MAX_ACCOUNTS, OLD_STORAGE_KEY, STORAGE_KEY, cleanName } from '../src/core/accounts';
-import { collectCandy, newSave } from '../src/core/story';
+import { AccountStore, MAX_ACCOUNTS, OLD_STORAGE_KEYS, STORAGE_KEY, cleanName } from '../src/core/accounts';
+import { newProgress, type Progress } from '../src/core/progress';
+import { collectCandy } from '../src/core/story';
+import { openGate } from '../src/magic/story';
+
+const candy = (p: Progress, id: string): Progress => ({ ...p, pigs: collectCandy(p.pigs, id) });
 
 const fakeKv = () => {
   const m = new Map<string, string>();
@@ -14,15 +18,15 @@ describe('accounts', () => {
     const kv = fakeKv();
     const a = await store(kv).create(' 小米 ', 'otter');
     const b = await store(kv).create('豆豆', 'wolf');
-    await store(kv).updateSave(a.id, collectCandy(newSave(), 'candy-1'));
-    expect(await store(kv).get(a.id)).toMatchObject({ name: '小米', cloud: null, save: { candies: ['candy-1'] } });
-    expect((await store(kv).get(b.id))!.save.candies).toEqual([]);
+    await store(kv).updateSave(a.id, candy(newProgress(), 'candy-1'));
+    expect(await store(kv).get(a.id)).toMatchObject({ name: '小米', cloud: null, save: { pigs: { candies: ['candy-1'] } } });
+    expect((await store(kv).get(b.id))!.save.pigs.candies).toEqual([]);
   });
 
   it('writes before the promise settles, so closing the page loses nothing', async () => {
     const kv = fakeKv();
     const a = await store(kv).create('小米', 'otter');
-    void store(kv).updateSave(a.id, collectCandy(newSave(), 'candy-1'));
+    void store(kv).updateSave(a.id, candy(newProgress(), 'candy-1'));
     expect(kv.getItem(STORAGE_KEY)).toContain('candy-1');
   });
 
@@ -32,14 +36,30 @@ describe('accounts', () => {
       id: 'my88', name: 'Emma', avatar: 'candy', createdAt: 5, updatedAt: 6,
       save: { version: 1, chapter: 2, phase: 'gather', collected: ['brick-1'], candies: ['candy-1', 'candy-2'], stickers: ['straw', 'wood'], guess: null, ending: null, x: 800, y: 710 },
     }] });
-    kv.setItem(OLD_STORAGE_KEY, old);
+    kv.setItem(OLD_STORAGE_KEYS[1], old);
     const s = store(kv);
     const [a] = await s.list();
     expect(a).toEqual({ id: 'my88', name: 'Emma', avatar: 'candy', createdAt: 5, updatedAt: 6, cloud: null,
-      save: { version: 3, round: 0, found: [], chapter: 2, phase: 'gather', collected: ['brick-1'], candies: ['candy-1', 'candy-2'], stickers: ['straw', 'wood'], guess: null, ending: null, x: 800, y: 710 } });
-    await s.updateSave(a.id, collectCandy(a.save, 'candy-3'));
-    expect((await store(kv).get('my88'))!.save.candies).toHaveLength(3);
-    expect(kv.getItem(OLD_STORAGE_KEY)).toBe(old);
+      save: { ...newProgress(), pigs: { version: 3, round: 0, found: [], chapter: 2, phase: 'gather', collected: ['brick-1'], candies: ['candy-1', 'candy-2'], stickers: ['straw', 'wood'], guess: null, ending: null, x: 800, y: 710 } } });
+    await s.updateSave(a.id, candy(a.save, 'candy-3'));
+    expect((await store(kv).get('my88'))!.save.pigs.candies).toHaveLength(3);
+    expect(kv.getItem(OLD_STORAGE_KEYS[1])).toBe(old);
+  });
+
+  it('keeps everything of a version 2 player in the Three Little Pigs part', async () => {
+    const kv = fakeKv();
+    const save = { version: 3, round: 1, chapter: 4, phase: 'meet', collected: [], candies: ['candy-1', 'candy-7'], found: ['duck-0', 'gift-1'], stickers: ['straw', 'wood', 'brick', 'wolf'], guess: 'brick', ending: 'soup', x: 1500, y: 600 };
+    const old = JSON.stringify({ version: 2, accounts: [{ id: 'k1', name: '豆豆', avatar: 'wolf', createdAt: 5, updatedAt: 6, save, cloud: { id: 'c1', pending: false } }] });
+    kv.setItem(OLD_STORAGE_KEYS[0], old);
+    const s = store(kv);
+    const [a] = await s.list();
+    expect(a).toMatchObject({ id: 'k1', name: '豆豆', cloud: { id: 'c1', pending: false } });
+    expect(a.save).toEqual({ ...newProgress(), pigs: save });
+    await s.updateSave(a.id, { ...a.save, magic: openGate(a.save.magic) });
+    const again = (await store(kv).get('k1'))!.save;
+    expect(again.pigs).toEqual(save);
+    expect(again.magic.stickers).toEqual(['leaf']);
+    expect(kv.getItem(OLD_STORAGE_KEYS[0])).toBe(old);
   });
 
   it('checks names and the account limit', async () => {
@@ -54,7 +74,7 @@ describe('accounts', () => {
 
   it('moves a save with a code and never overwrites', async () => {
     const s = store();
-    const a = await s.create('小米', 'wolf', collectCandy(newSave(), 'candy-3'));
+    const a = await s.create('小米', 'wolf', candy(newProgress(), 'candy-3'));
     const code = await s.exportCode(a.id);
     expect(await s.importCode(`${code.slice(0, 20)}\n${code.slice(20)}`)).toMatchObject({ name: '小米2', avatar: 'wolf', save: a.save });
     expect((await store().importCode(code)).name).toBe('小米');
@@ -65,7 +85,7 @@ describe('accounts', () => {
     const s = store();
     const a = await s.create('小米', 'otter');
     await s.remove(a.id);
-    expect(await s.updateSave(a.id, newSave())).toBe(false);
+    expect(await s.updateSave(a.id, newProgress())).toBe(false);
     expect(await s.list()).toEqual([]);
   });
 
@@ -81,11 +101,11 @@ describe('accounts', () => {
 
   it('keeps local progress when a player logs in, and joins an old player to the cloud one', async () => {
     const s = store();
-    const local = await s.create('小米', 'otter', collectCandy(newSave(), 'candy-3'));
-    const cloud = { id: 'cloud-1', name: '小米', avatar: 'wolf' as const, save: collectCandy(newSave(), 'candy-5') };
+    const local = await s.create('小米', 'otter', candy(newProgress(), 'candy-3'));
+    const cloud = { id: 'cloud-1', name: '小米', avatar: 'wolf' as const, save: candy(newProgress(), 'candy-5') };
     const joined = await s.attach(cloud, local.id);
     expect(joined).toMatchObject({ id: local.id, avatar: 'wolf', cloud: { id: 'cloud-1', pending: true } });
-    expect(joined.save.candies.sort()).toEqual(['candy-3', 'candy-5']);
+    expect(joined.save.pigs.candies.sort()).toEqual(['candy-3', 'candy-5']);
     await s.attach(cloud);
     expect(await s.list()).toHaveLength(1);
     // A different local player with the same name is left alone.

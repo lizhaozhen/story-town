@@ -15,11 +15,14 @@ describe('pictures', () => {
   });
 
   it('has every picture the game asks for by name', () => {
-    const code = ['src/game/WorldScene.ts', 'src/ui/ui.ts', 'src/ui/accounts.ts'].map((f) => readFileSync(f, 'utf8')).join('\n');
-    const names = [...code.matchAll(/'((?:otter|wolf|pig|house|pile)(?:-[a-z]+)*)'/g)].map((m) => m[1]);
+    const code = ['src/game/WorldScene.ts', 'src/ui/ui.ts', 'src/ui/accounts.ts', 'src/ui/stories.ts', 'src/magic/MagicScene.ts', 'src/magic/games.ts', 'src/magic/FlyScene.ts', 'src/magic/NightScene.ts', 'src/magic/SignalScene.ts', 'src/math/IslandMap.ts', 'src/math/play.ts', 'src/math/tale.ts'].map((f) => readFileSync(f, 'utf8')).join('\n');
+    const names = [...code.matchAll(/'((?:otter|wolf|pig|house|pile|maple|moss|gate|school|puddle|star-candy|spark|cloudlet|glowleaf|sky|button|gust|rider|broom|cauldron|spoon|soap|footprints|kitchen|feather|magic-ground|drizzle|mother|can|laundry|night|dark|light-bubble|note|rainbow|shell|raindrop|millet|crab|snail|owl|inky|lighthouse|pearl|basket|hat|stone|sea|sky-star)(?:-[a-z]+)*)'/g)].map((m) => m[1]);
     expect(names.length).toBeGreaterThan(10);
+    for (const i of [0, 1, 2, 3, 4]) expect(ART).toHaveProperty([`isle-${i}`]);
+    for (const n of ['millet-wow', 'millet-think', 'hedgehog', 'frog', 'duckling']) expect(ART).toHaveProperty([n]);
     for (const n of names) expect(ART, n).toHaveProperty([n]);
     for (const m of ['straw', 'wood', 'brick']) for (const n of [m, `pig-${m}`, `pig-${m}-worried`, `house-${m}`]) expect(ART, n).toHaveProperty([n]);
+    for (const c of [0, 1, 2]) for (const n of [`teacup-${c}`, `teacup-${c}-step`]) expect(ART, n).toHaveProperty([n]);
     expect(DECOR.length).toBeGreaterThan(120);
   });
 });

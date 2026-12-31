@@ -25,7 +25,13 @@
 |---|---|---|
 | 基础路径 | [vite.config.ts](../vite.config.ts) 的 `base` | `./`，仓库叫什么名字都能用 |
 | 开发端口 | [vite.config.ts](../vite.config.ts) 的 `server.port` 和 `.claude/launch.json` | 5180 |
-| 任务数量、糖果目标 | [src/core/story.ts](../src/core/story.ts) | `QUESTS`、`CANDY_GOAL` |
+| 任务数量、糖果目标（三只小猪） | [src/core/story.ts](../src/core/story.ts) | `QUESTS`、`CANDY_GOAL` |
+| 手指可以离魔法符号多远 | [src/magic/signs.ts](../src/magic/signs.ts) | `REACH`，方框 300 单位里的 38；越大越容易 |
+| 配方、搅拌圈数 | [src/magic/potion.ts](../src/magic/potion.ts) | `RECIPES`；`TURNS`，3 |
+| 飞行课的星星数、送上高塔的光、多近算接到 | [src/magic/flight.ts](../src/magic/flight.ts) | `FLY_STARS`，10；`FLY_LIGHTS`，6；`CATCH`，74，越大越容易 |
+| 找影子：多近、停多久、多久后帮忙 | [src/magic/night.ts](../src/magic/night.ts) | `NEAR`，100，越大越容易；`LOOK`，600 毫秒；`HELP`，9,000 毫秒 |
+| 星星糖总数、贴纸需要几颗 | [src/magic/story.ts](../src/magic/story.ts) | `STAR_TOTAL`，20（同时在 [layout.ts](../src/magic/layout.ts) 的 `STARS` 里加位置）；`STAR_GOAL`，12 |
+| 数字岛：每关题数、贴纸需要几颗星星 | [src/math/questions.ts](../src/math/questions.ts)、[src/math/story.ts](../src/math/story.ts) | `QUESTIONS_PER_LEVEL`，4；`QUESTIONS_IN_MIX`，6；`STAR_STICKER`，60 |
 | 图片 | [src/game/art.ts](../src/game/art.ts) | 把某一项换成自己的 SVG；在 `/samples/pictures.html` 看全部图片，用 `?q=pig&k=2` 只看一部分（名字、放大倍数） |
 
 ## 部署到 GitHub Pages
@@ -36,7 +42,7 @@
 2. 在仓库里打开 **Settings → Pages**，把 **Source** 设为 **GitHub Actions**。
 3. 如果第一次运行因为第 2 步没做而失败，重新运行一次。
 
-网址是 `https://<用户名>.github.io/<仓库名>/`。GitHub 免费版要求仓库是公开的。
+网址是 `https://<用户名>.github.io/<仓库名>/`；本项目是 <https://lizhaozhen.github.io/story-town/>，仓库是 [lizhaozhen/story-town](https://github.com/lizhaozhen/story-town)。GitHub 免费版要求仓库是公开的。
 
 ## 常见问题
 
@@ -47,4 +53,5 @@
 | Pages 部署步骤失败 | 没有设置 Pages 来源 | 做上面的第 2 步 |
 | 进度不见了 | 无痕窗口、清除了浏览器数据，或换了浏览器或网址 | 使用存档码 |
 | 没有语音 | 设备没有所选语言的语音 | 在系统设置里安装；文字始终会显示 |
+| 在 Claude 桌面应用的浏览器面板里，有音效但不朗读 | 面板能列出语音，但每句话一发出就立刻结束，没有念（2026-12-31 实测；同样的话在 Chrome 里能念） | 用 Chrome 玩；用存档码把进度带过去 |
 | 标签页在后台时很慢 | 浏览器会限制后台标签页 | 把标签页切到前面 |

@@ -5,10 +5,13 @@ English | [中文](architecture.zh-CN.md)
 ```mermaid
 flowchart LR
   UI[HTML interface src/ui] --> Main[src/main.ts]
-  Main --> Game[Phaser scenes src/game]
+  Main --> Game[Phaser scenes src/game, src/magic]
+  Main --> Page[Number Island src/math, a page]
+  Page --> UI
+  Page --> Session
   Game --> UI
   Game --> Session[Session]
-  Session --> Rules[Story rules src/core]
+  Session --> Rules[Progress: rules of each story]
   Session --> Store[AccountStore]
   Store --> LS[(localStorage)]
   Main --> Sync[CloudSync]
@@ -35,10 +38,11 @@ Everything runs in the browser. Without cloud saves there are no network calls a
 
 | File | Job |
 |---|---|
-| [src/main.ts](../src/main.ts) | Entry: starts and stops the game, handles resizing |
-| [src/core/story.ts](../src/core/story.ts) | Rules, dialogue for tasks, save type, save repair |
+| [src/main.ts](../src/main.ts) | Entry: player, then story chooser, then the scene of that story; stops it again, handles resizing |
+| [src/core/progress.ts](../src/core/progress.ts) | Everything one player has done: one save per story; converting, merging and comparing |
+| [src/core/story.ts](../src/core/story.ts) | The Three Little Pigs: rules, dialogue for tasks, save type, save repair |
 | [src/core/accounts.ts](../src/core/accounts.ts) | Accounts, localStorage, save codes |
-| [src/core/session.ts](../src/core/session.ts) | Save of the current player; writes on every change |
+| [src/core/session.ts](../src/core/session.ts) | Progress of the current player; writes on every change. `game(id)` gives a story its own part only |
 | [src/core/i18n.ts](../src/core/i18n.ts) | `t('中文', 'English')`: both languages stand side by side in the code |
 | [src/ui/language.ts](../src/ui/language.ts) | Switches and remembers the language |
 | [src/core/sync.ts](../src/core/sync.ts) | When to upload, conflicts, retries; no Supabase code |
@@ -49,19 +53,68 @@ Everything runs in the browser. Without cloud saves there are no network calls a
 | [scripts](../scripts) | `dev:cloud` and `check:cloud` |
 | [src/game/art.ts](../src/game/art.ts) | List of all pictures by name and size; turns them into canvases |
 | [src/game/pictures](../src/game/pictures) | The SVG drawings: `characters`, `houses`, `nature` (plants, items, ground, title view), `props` (small animals, letter, drawing, tent, food, bubbles), and `brush` (fur, straw, grass, light) |
-| [src/game/layout.ts](../src/game/layout.ts) | Positions of houses, items, candies, scenery |
-| [src/game/WorldScene.ts](../src/game/WorldScene.ts) | Map, movement, picking up, all story scenes |
-| [src/game/Guide.ts](../src/game/Guide.ts) | Bubbles over waiting friends and the bird that shows the way |
+| [src/game/WalkScene.ts](../src/game/WalkScene.ts) | What both maps share: walking, camera, blinking, saving the position, tapping friends, camera moves in story scenes |
+| [src/game/layout.ts](../src/game/layout.ts) | The Three Little Pigs: positions of houses, items, candies, scenery |
+| [src/game/WorldScene.ts](../src/game/WorldScene.ts) | The Three Little Pigs: map, picking up, all story scenes |
+| [src/game/Guide.ts](../src/game/Guide.ts) | Bubbles over waiting friends, and the bird or glowing leaf that shows the way |
 | [src/game/Ducks.ts](../src/game/Ducks.ts) | Mother Duck and the ducklings that follow the otter |
 | [src/game/BuildScene.ts](../src/game/BuildScene.ts) | House building screen |
+| [src/magic/story.ts](../src/magic/story.ts) | The Cloud School: rules, save type, repair, merging |
+| [src/magic/signs.ts](../src/magic/signs.ts) | The magic signs and following a finger along them; no page or Phaser code |
+| [src/magic/potion.ts](../src/magic/potion.ts) | Recipes, adding ingredients, measuring turns of the spoon; no page or Phaser code |
+| [src/magic/flight.ts](../src/magic/flight.ts) | Where stars and clouds fly, and the help after missed stars; no Phaser code |
+| [src/magic/night.ts](../src/magic/night.ts) | Where the shadows hide, and how long the light has rested on one; no Phaser code |
+| [src/magic/layout.ts](../src/magic/layout.ts) | Positions in the garden, and the way through the gate |
+| [src/magic/MagicScene.ts](../src/magic/MagicScene.ts) | Garden map and story scenes |
+| [src/magic/FlyScene.ts](../src/magic/FlyScene.ts) | Flying: the lesson, and bringing the lights to the tower |
+| [src/magic/NightScene.ts](../src/magic/NightScene.ts) | The circle of light and the four shadows |
+| [src/magic/SignalScene.ts](../src/magic/SignalScene.ts) | Song or rainbow, and Drizzle's mother |
+| [src/magic/stage.ts](../src/magic/stage.ts) | What these three share: a full-screen picture over the hidden map that fits every screen |
+| [src/magic/games.ts](../src/magic/games.ts) | Small games: tickling the gate, drawing a sign, cooking a potion |
+| [src/magic/pictures.ts](../src/magic/pictures.ts) | SVG drawings of the Cloud School: places, Maple, Grandma Moss, lanterns |
+| [src/magic/lessons.ts](../src/magic/lessons.ts) | SVG drawings for chapters 2 and 3: Button, Auntie Gust, kitchen, broom, sky star |
+| [src/magic/dragons.ts](../src/magic/dragons.ts) | SVG drawings for chapters 4 and 5: Drizzle, his mother, the shadows, teacups, night, signal and gifts |
+| [src/math/story.ts](../src/math/story.ts) | Number Island: levels, stars, save type, repair, merging |
+| [src/math/questions.ts](../src/math/questions.ts) | Makes all questions by chance; no page code |
+| [src/math/tale.ts](../src/math/tale.ts) | Story text |
+| [src/math/play.ts](../src/math/play.ts) | One level on the screen, and the 7 ways to answer |
+| [src/math/figures.ts](../src/math/figures.ts) | Shapes, clocks and shape pictures for the page |
+| [src/math/IslandMap.ts](../src/math/IslandMap.ts) | Map of the islands, age, results, story scenes |
+| [src/math/pictures.ts](../src/math/pictures.ts) | SVG drawings of Number Island |
+| [src/math/math.css](../src/math/math.css) | Styles of Number Island |
 | [src/ui/ui.ts](../src/ui/ui.ts) | HTML interface: task bar, dialogue, menus |
+| [src/ui/stories.ts](../src/ui/stories.ts) | `STORIES`: title, cover, task, candies and stickers of each story; the chooser page |
 | [src/ui/games.ts](../src/ui/games.ts) | Picture-book pages and the small games: brick patterns, windows, soup |
 | [src/ui/accounts.ts](../src/ui/accounts.ts) | Title screen: create, log in, recover, manage players |
 | [src/ui/sound.ts](../src/ui/sound.ts) | Synthesised effects and browser speech |
 | [src/ui/dom.ts](../src/ui/dom.ts) | Element helper |
 | [src/style.css](../src/style.css) | Styles |
 
-`src/core` knows nothing about Phaser or the page, so it can be tested alone. Rule functions take a save and return a new one, or the same object when the step is not allowed.
+`src/core` and `story.ts`, `signs.ts`, `potion.ts`, `flight.ts` and `night.ts` in `src/magic`, and `story.ts` and `questions.ts` in `src/math` know nothing about Phaser or the page, so they can be tested alone. Rule functions take a save and return a new one, or the same object when the step is not allowed.
+
+## From the title screen to a story
+
+```mermaid
+flowchart LR
+  T[Title: players] --> P[play: session and sync] --> C[choose: showStories]
+  C -->|pigs| W[WorldScene]
+  C -->|magic| M[MagicScene]
+  C -->|math| I[IslandMap]
+  I -->|a level| Q[playLevel]
+  Q --> I
+  I -->|menu: another story| C
+  M -->|chapters 3 and 5| F[FlyScene]
+  M -->|chapter 4| N[NightScene]
+  M -->|chapter 5| G[SignalScene]
+  F --> M
+  N --> M
+  G --> M
+  W -->|menu: another story| C
+  M -->|menu: another story| C
+  C -->|another player| T
+```
+
+**Adding a story:** write its rules and save type, add its part to `Progress` in [progress.ts](../src/core/progress.ts), an entry to `STORIES`, a scene that extends `WalkScene`, and that scene to `SCENES` in [main.ts](../src/main.ts). A story without Phaser gets its own start function there, like `startIslands`; its pictures are marked `page` in [art.ts](../src/game/art.ts), so no canvases are made for them. The type check names the places that are still missing. Raise `PROGRESS_VERSION` only if existing parts change their place.
 
 ## Picking something up
 
@@ -75,7 +128,7 @@ sequenceDiagram
   W->>R: collectMaterial(save, id)
   R-->>W: new save
   W->>S: set(save)
-  S->>A: updateSave(id, save)
+  S->>A: updateSave(id, progress)
   A->>A: write localStorage
   S->>H: update(save)
 ```

@@ -1,8 +1,15 @@
 /**
- * All pictures in the game by name, drawn as original SVG in the pictures/ folder. To use your own
+ * All pictures in the game by name, drawn as original SVG in the pictures/ folder and in magic/. To use your own
  * drawing, replace one entry with `art(width, height, inner width, inner height, svg)`.
  */
 import type { Material } from '../core/story';
+import * as L from '../magic/lessons';
+import * as D from '../magic/dragons';
+import * as M from '../magic/pictures';
+import { INGREDIENTS } from '../magic/potion';
+import { SIGN_NAMES } from '../magic/signs';
+import { MAGIC_WORLD } from '../magic/story';
+import * as I from '../math/pictures';
 import * as C from './pictures/characters';
 import * as H from './pictures/houses';
 import * as N from './pictures/nature';
@@ -10,8 +17,8 @@ import * as P from './pictures/props';
 
 export { HOUSE, houseParts, type HousePart, type Look } from './pictures/houses';
 
-/** w and h: size on the map. svg: made when it is first needed. `scale`: pixels per map pixel. */
-export interface Art { w: number; h: number; svg: () => string; scale: number }
+/** w and h: size on the map. svg: made when it is first needed. `scale`: pixels per map pixel. `page`: only used in HTML, so no canvas is made. */
+export interface Art { w: number; h: number; svg: () => string; scale: number; page?: boolean }
 
 /** Pictures are drawn at twice their size so they stay sharp on tablets. */
 export const ART_SCALE = 2;
@@ -63,6 +70,43 @@ for (const m of ['straw', 'wood', 'brick'] as Material[]) {
   character(`pig-${m}-worried`, 100, 125, 240, 300, (p) => C.pig(m, 'worried', p));
 }
 
+// The Cloud School.
+const maple = (key: string, face: M.MapleFace) => character(key, 100, 137.5, 240, 330, (p) => M.maple(face, p), face === 'calm');
+maple('maple', 'calm'); maple('maple-wave', 'wave'); maple('maple-wow', 'wow'); maple('maple-think', 'think');
+Object.assign(ART, {
+  moss: art(140, 167, 260, 310, () => M.moss()), 'moss-blink': art(140, 167, 260, 310, () => M.moss({ blink: true })),
+  gate: art(288, 272, 360, 340, () => M.gate(false)), 'gate-awake': art(288, 272, 360, 340, () => M.gate(true)),
+  school: art(460, 420, 460, 420, M.school), 'house-maple': art(360, 340, 360, 340, M.burrow),
+  puddle: art(100, 46, 120, 55, M.puddle), 'star-candy': art(66, 54, 110, 90, M.starCandy), spark: art(40, 40, 64, 64, M.spark), cloudlet: art(120, 75, 160, 100, () => M.cloudlet()),
+  glowleaf: art(80, 80, 120, 120, () => M.glowleaf(false)), 'glowleaf-down': art(80, 80, 120, 120, () => M.glowleaf(true)),
+  sky: art(1180, 760, 1180, 760, M.sky, 1), 'magic-ground': art(MAGIC_WORLD.width, MAGIC_WORLD.height, MAGIC_WORLD.width, MAGIC_WORLD.height, M.magicGround, GROUND_SCALE),
+});
+for (const [key, w, h, draw] of [['button', 120, 130, L.button], ['gust', 130, 170, L.gust]] as const) for (const [name, face, blink] of [['', 'calm', false], ['-blink', 'calm', true], ['-wow', 'wow', false]] as const) ART[key + name] = art(w, h, w * 2, h * 2, () => draw(face, blink));
+for (const face of ['calm', 'wow'] as const) ART[`rider${face === 'wow' ? '-wow' : ''}`] = art(167, 137.5, 400, 330, () => L.rider(face));
+Object.assign(ART, {
+  broom: art(100, 60, 200, 120, L.broom), cauldron: art(300, 240, 300, 240, () => L.cauldron(false)), 'cauldron-good': art(300, 240, 300, 240, () => L.cauldron(true)), spoon: art(70, 190, 70, 190, L.spoon),
+  'sky-star': art(80, 80, 100, 100, L.skyStar), 'sky-cloud': art(120, 75, 160, 100, () => M.cloudlet(true)), soap: art(120, 120, 120, 120, L.soap), footprints: art(110, 45, 170, 70, L.footprints), kitchen: art(1180, 760, 1180, 760, L.kitchen, 1),
+});
+for (const [name, face, blink] of [['', 'calm', false], ['-blink', 'calm', true], ['-wow', 'wow', false], ['-cry', 'cry', false]] as const) ART[`drizzle${name}`] = art(107, 120, 240, 270, () => D.drizzle(face, blink));
+for (const c of [0, 1, 2]) { ART[`teacup-${c}`] = art(50, 50, 100, 100, () => D.teacup(c, false)); ART[`teacup-${c}-step`] = art(50, 50, 100, 100, () => D.teacup(c, true)); }
+Object.assign(ART, {
+  mother: art(640, 380, 640, 380, () => D.mother(false), 1.5), 'mother-awake': art(640, 380, 640, 380, () => D.mother(true), 1.5),
+  can: art(170, 144.5, 200, 170, D.can), laundry: art(190, 157, 230, 190, D.laundry), night: art(1180, 760, 1180, 760, D.night, 1), dark: art(512, 512, 512, 512, D.dark, 1),
+  'light-bubble': art(80, 80, 100, 100, D.lightBubble), note: art(60, 60, 100, 100, D.note), rainbow: art(100, 100, 100, 100, D.rainbow), shell: art(56, 56, 100, 100, D.shell), raindrop: art(56, 56, 100, 100, D.raindrop),
+});
+for (const k of INGREDIENTS) ART[k] = art(70, 70, 100, 100, L.FOOD[k]);
+for (const n of SIGN_NAMES) for (const on of [false, true]) ART[`lantern-${n}${on ? '-on' : ''}`] = art(120, 184, 150, 230, () => M.lantern(n, on));
+
+// Number Island is played on the page.
+const page = (key: string, w: number, h: number, boxW: number, boxH: number, draw: () => string) => { ART[key] = { ...art(w, h, boxW, boxH, draw), page: true }; };
+for (const face of ['calm', 'wave', 'wow', 'think'] as const) page(`millet${face === 'calm' ? '' : `-${face}`}`, 120, 135, 240, 270, () => I.millet(face));
+page('crab', 100, 80, 200, 160, I.crab); page('snail', 100, 80, 200, 160, I.snail); page('owl', 90, 100, 180, 200, I.owl);
+page('inky', 180, 160, 360, 320, () => I.inky(false)); page('inky-happy', 180, 160, 360, 320, () => I.inky(true));
+page('lighthouse', 100, 180, 200, 360, () => I.lighthouse(false)); page('lighthouse-on', 100, 180, 200, 360, () => I.lighthouse(true));
+page('pearl', 80, 80, 80, 80, I.pearl); page('basket', 240, 150, 240, 150, I.basket); page('hat', 160, 110, 160, 110, I.hat); page('stone', 60, 60, 120, 120, I.stone);
+page('sea', 1180, 760, 1180, 760, () => I.sea(false)); page('sea-night', 1180, 760, 1180, 760, () => I.sea(true));
+[0, 1, 2, 3, 4].forEach((i) => page(`isle-${i}`, 580, 300, 580, 300, () => I.island(i)));
+
 const urls = new Map<string, string>();
 export function artUrl(key: string): string {
   let url = urls.get(key);
@@ -74,6 +118,7 @@ export function artUrl(key: string): string {
 export async function renderArt(): Promise<Map<string, HTMLCanvasElement>> {
   const done = new Map<string, HTMLCanvasElement>();
   for (const [key, a] of Object.entries(ART)) {
+    if (a.page) continue;
     const width = Math.round(a.w * a.scale), height = Math.round(a.h * a.scale);
     const img = new Image(width, height);
     img.src = artUrl(key);

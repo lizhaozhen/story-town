@@ -14,6 +14,15 @@ English | [中文](changelog.zh-CN.md)
 - No more arrows: bubbles and a guiding bird.
 - Save format 3 adds `found`; versions 1 and 2 are converted, and finished players go on with the new chapter.
 - No trees or flowers on the roads, and no trees in front of candies or materials.
+- Second story, [The Cloud School](magic-school.md): complete, with 8 stickers and 20 star candies: tickling the gate, drawing signs, cooking a potion, flying a broom, finding shadows at night, and the big signal with a song or a rainbow. 3 runaway teacups are a side quest. After choosing a player, a page lets the child choose a story; the menu leads back to it.
+- Third story, [Number Island](number-island.md): a math adventure with 25 levels, 20 kinds of questions made by chance, 3 ages, 75 stars and 7 stickers. It is a page without Phaser. Its save is the new part `math`; players from before start it anew and keep everything else. The story chooser shows three stories in a row on wide screens.
+- Maple the fox has a neck; before, the background showed between head and sweater.
+- Progress format 4 keeps one save per story, under the new key `story-town:v3`. Older players keep everything; their old data stays as a backup.
+- The save of The Cloud School is now version 3: version 2 added `brewed`, version 3 `helped`, `signal` and `cups`. Players who had finished chapter 1 or 3 go on with the next one.
+- Pictures on the maps are smoothed when shown smaller or larger; before, their edges were jagged.
+- Tapping a panel or dialogue no longer makes the character walk to someone behind it.
+- What both maps need moved from `WorldScene` to `WalkScene`; the first story plays as before. The browser title is now "Story Town".
+- The project folder is now called `story-town`, like the game.
 
 ## 0.1.0 (2026-12-29)
 

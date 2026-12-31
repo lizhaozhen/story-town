@@ -1,21 +1,14 @@
 import Phaser from 'phaser';
-import type { Session } from '../core/session';
 import { t, tr } from '../core/i18n';
 import * as S from '../core/story';
 import { closeWindows, cookSoup, patterns, storybook } from '../ui/games';
-import { choose, modalOpen, talk, toast, type Hud } from '../ui/ui';
+import { choose, modalOpen, talk, toast } from '../ui/ui';
 import { sfx } from '../ui/sound';
 import { ART_SCALE, GRASS_SIZE, GROUND_SCALE, type Look } from './art';
 import { Ducks } from './Ducks';
-import { Guide } from './Guide';
 import { CANDIES, CLUES, DECOR, DEN, DUCKS, HIDERS, HOUSES, ITEMS, PIGS, POND, SIGNS, WOLF_SPOT, ZONES, type Item, type Spot } from './layout';
+import { WalkScene, calm, type Img, type Waiting } from './WalkScene';
 
-type Img = Phaser.GameObjects.Image;
-/** Somebody on the map. `face` is a picture that may also have `-blink`, `-step1` and `-step2`. */
-interface Actor { img: Img; face: string; walking: boolean; blinkAt: number }
-const SPEED = 270;
-/** Less movement for people who asked their device for that. */
-const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PIG_ART = ['pig-straw', 'pig-wood', 'pig-brick'];
 const SMALL_TALK = [
   { zh: ['稻草软软的，闻起来香香的。', '呼……我好像又困了。'], en: ['Straw is so soft, and it smells so nice.', 'Yawn... I think I am sleepy again.'] },
@@ -33,74 +26,44 @@ const CAMP = 4;
 const DUCK = 5;
 const HIDER_ART = ['hedgehog', 'frog', 'butterfly', 'hedgehog'];
 
-export class WorldScene extends Phaser.Scene {
-  private session!: Session;
-  private hud!: Hud;
-  private player!: Phaser.Physics.Arcade.Image;
+export class WorldScene extends WalkScene<S.Save> {
   private houses: Img[] = [];
   private walls: Phaser.GameObjects.Zone[] = [];
   private pigs: Img[] = [];
-  private actors: Actor[] = [];
   private wolf!: Img;
   private camp!: Img;
   private campWall!: Phaser.GameObjects.Zone;
-  private guide!: Guide;
   private ducks!: Ducks;
   private items = new Map<string, Img>();
-  private keys!: Record<string, Phaser.Input.Keyboard.Key>;
-  private goal: Spot | null = null;
-  private holding = false;
-  /** Somebody or something the player tapped and is walking to. */
-  private visiting: number | null = null;
   /** Straw that the wind can still blow away, piles that were already searched, and things that are moving. */
   private hops = new Map<string, number>();
   private searched = new Set<string>();
   private moving = new Set<string>();
   private metDuck = false;
-  private busy = false;
-  /** The pig just talked to; walk away (or tap the pig) before it starts again. */
-  private latch: number | null = null;
-  private stuckFor = 0;
-  private sinceSave = 0;
-
-  constructor() { super('World'); }
+  constructor() { super('World', S.WORLD); }
 
   create() {
-    this.session = this.registry.get('session');
-    this.hud = this.registry.get('hud');
+    this.begin();
     this.items.clear();
-    this.busy = false;
-    this.goal = null;
-    this.visiting = null;
-    this.latch = null;
-    this.holding = false;
     this.hops.clear();
     this.searched.clear();
     this.moving.clear();
     this.metDuck = false;
 
     this.drawGround();
-    this.physics.world.setBounds(40, 60, S.WORLD.width - 80, S.WORLD.height - 80);
-    const solids: Phaser.GameObjects.Zone[] = [];
-    const solid = (x: number, y: number, w: number, h: number) => {
-      const z = this.add.zone(x, y, w, h);
-      this.physics.add.existing(z, true);
-      solids.push(z);
-      return z;
-    };
     DECOR.forEach((d, i) => {
       this.sprite(d.kind === 'tree' ? `tree-${i % 3}` : d.kind === 'flower' ? `flower-${i % 4}` : d.kind, d.x, d.y).setFlipX(d.kind === 'bush' && i % 2 > 0)
         .setInteractive().on('pointerdown', () => this.touch(d.kind, d, i));
-      if (d.kind === 'tree') solid(d.x, d.y - 12, 34, 20);
+      if (d.kind === 'tree') this.solid(d.x, d.y - 12, 34, 20);
     });
-    solid(POND.x, POND.y, POND.rx * 1.7, POND.ry * 1.5);
+    this.solid(POND.x, POND.y, POND.rx * 1.7, POND.ry * 1.5);
     for (const [m, at] of Object.entries(SIGNS)) this.sprite(`sign-${m}`, at.x, at.y);
     this.camp = this.sprite('tent', DEN.x, DEN.y).setInteractive({ useHandCursor: true }).on('pointerdown', () => { this.visiting = CAMP; });
-    this.campWall = solid(DEN.x, DEN.y - 40, 240, 60);
+    this.campWall = this.solid(DEN.x, DEN.y - 40, 240, 60);
     this.ducks = new Ducks(this);
     this.ducks.mother.on('pointerdown', () => { this.visiting = DUCK; });
     this.houses = HOUSES.map((h) => this.sprite('plot', h.x, h.y));
-    this.walls = HOUSES.map((h) => solid(h.x, h.y - 50, 290, 80));
+    this.walls = HOUSES.map((h) => this.solid(h.x, h.y - 50, 290, 80));
     this.pigs = PIGS.map((p, i) => {
       const pig = this.sprite(PIG_ART[i], p.x, p.y).setInteractive({ useHandCursor: true });
       pig.on('pointerdown', () => { this.visiting = i; });
@@ -109,50 +72,11 @@ export class WorldScene extends Phaser.Scene {
     this.wolf = this.sprite('wolf', 0, 0).setVisible(false).setInteractive({ useHandCursor: true });
     this.wolf.on('pointerdown', () => { this.visiting = S.WOLF; });
 
-    const { x, y } = this.session.save;
-    this.player = this.physics.add.image(x, y, 'otter').setOrigin(0.5, 1).setScale(1 / ART_SCALE).setCollideWorldBounds(true);
-    this.player.body!.setSize(80, 40).setOffset(60, 226);
-    this.actors = [this.player, ...this.pigs, this.wolf].map((img, i) => ({ img, face: ['otter', ...PIG_ART, 'wolf'][i], walking: false, blinkAt: 1000 + i * 700 }));
+    this.enter('otter', [...this.pigs.map((p, i): [Img, string] => [p, PIG_ART[i]]), [this.wolf, 'wolf']],
+      () => [...this.pigs, this.wolf, this.camp, this.ducks.mother], 'bird');
     this.smoke();
-    this.physics.add.collider(this.player, solids);
-    this.guide = new Guide(this, 3);
-
-    // No key capture: Space and Enter must still reach the HTML buttons.
-    this.keys = this.input.keyboard!.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT', false) as typeof this.keys;
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer, over: unknown[]) => {
-      if (this.busy || modalOpen()) return;
-      // Tapping plants or the ground means: walk there.
-      const friends: unknown[] = [...this.pigs, this.wolf, this.camp, this.ducks.mother];
-      if (!over.some((o) => friends.includes(o))) this.visiting = null;
-      this.holding = true;
-      // Set the goal now: a quick tap can start and end between two frames.
-      this.goal = { x: p.worldX, y: p.worldY };
-    });
-    const release = () => { this.holding = false; };
-    this.input.on('pointerup', release);
-    this.input.on('pointerupoutside', release);
-
-    this.cameras.main.setBounds(0, 0, S.WORLD.width, S.WORLD.height).startFollow(this.player, true, 0.12, 0.12);
-    this.fit();
-    this.cameras.main.centerOn(x, y);
-    this.scale.on('resize', this.fit, this);
-    const flush = () => this.savePosition();
-    window.addEventListener('pagehide', flush);
-    document.addEventListener('visibilitychange', flush);
-    this.events.once('shutdown', () => {
-      this.scale.off('resize', this.fit, this);
-      window.removeEventListener('pagehide', flush);
-      document.removeEventListener('visibilitychange', flush);
-    });
     this.refresh();
     if (this.session.save.chapter === 0 && this.session.save.phase === 'meet') void this.scenePlay(() => this.letter());
-  }
-
-  /** The bird shows the way; also when the task at the top is tapped. */
-  callBird() { if (!this.busy && !modalOpen()) this.guide.call(this.player); }
-
-  private sprite(key: string, x: number, y: number): Img {
-    return this.add.image(x, y, key).setOrigin(0.5, 1).setScale(1 / ART_SCALE).setDepth(y);
   }
 
   private drawGround() {
@@ -177,29 +101,8 @@ export class WorldScene extends Phaser.Scene {
     } });
   }
 
-  private look(face: string, img: Img) { this.actors.find((a) => a.img === img)!.face = face; }
-
-  /** Blinking, breathing and moving feet. */
-  private animate(time: number) {
-    this.actors.forEach((a, i) => {
-      if (time > a.blinkAt + 140) a.blinkAt = time + 2200 + Math.random() * 2800;
-      const move = a.walking ? ['-step1', '', '-step2', ''][Math.floor(time / 95) % 4] : time > a.blinkAt ? '-blink' : '';
-      const key = this.textures.exists(a.face + move) ? a.face + move : a.face;
-      if (a.img.texture.key !== key) a.img.setTexture(key);
-      // Not the player: its size also sets where it bumps into things.
-      if (i && !calm()) a.img.scaleY = (1 + Math.sin(time / 520 + i) * 0.012) / ART_SCALE;
-    });
-  }
-
-  private zoom() {
-    const { width: w, height: h } = this.scale;
-    const dpr: number = this.registry.get('dpr');
-    return Math.max(w / S.WORLD.width, h / S.WORLD.height, dpr * Phaser.Math.Clamp(Math.min(w / 1150, h / 680) / dpr, 0.55, 1.6));
-  }
-  private fit() { this.cameras.main.setZoom(this.zoom()); }
-
   /** Make the map match the save. */
-  private refresh() {
+  protected refresh() {
     const s = this.session.save;
     const done = s.chapter === S.DONE_CHAPTER;
     this.houses.forEach((img, i) => {
@@ -210,11 +113,11 @@ export class WorldScene extends Phaser.Scene {
       img.setTexture(!built ? 'plot' : fallen ? `pile-${m}` : `house-${m}`);
       // Plots and rubble lie on the ground, under everyone's feet.
       img.setDepth(built && !fallen ? HOUSES[i].y : 0);
-      (this.walls[i].body as Phaser.Physics.Arcade.StaticBody).enable = built;
+      this.open(this.walls[i], !built);
     });
     const plot = s.chapter === S.HOME_CHAPTER;
     this.camp.setTexture(done ? 'house-home' : plot ? 'plot' : 'tent').setDepth(plot ? 0 : DEN.y);
-    (this.campWall.body as Phaser.Physics.Arcade.StaticBody).enable = !plot;
+    this.open(this.campWall, plot);
     this.pigs.forEach((p, i) => {
       this.look(PIG_ART[i], p);
       p.setPosition(PIGS[i].x, PIGS[i].y).setDepth(PIGS[i].y).setAlpha(1).setAngle(0).setFlipX(false);
@@ -249,32 +152,18 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
-  private bob(img: Img, y: number) { this.tweens.add({ targets: img, y: y - 10, duration: 650, yoyo: true, repeat: -1, ease: 'Sine.inOut' }); }
-
   update(time: number, delta: number) {
-    this.animate(time);
-    this.player.setDepth(this.player.y);
+    super.update(time, delta);
     this.ducks.update(time, this.player);
-    if (this.busy || modalOpen()) {
-      this.player.setVelocity(0).setAngle(0);
-      this.actors[0].walking = false;
-      this.holding = false;
-      this.goal = null;
-      this.guide.hide();
-      return;
-    }
-    if (this.session.stale) this.catchUp();
-    this.move(time, delta);
+  }
+
+  protected walkAround() {
     this.pickUp();
-    this.guide.update(time, delta, this.player, this.nextPlace(), this.waiting());
     this.meetFriends();
-    this.sinceSave += delta;
-    if (this.sinceSave > 2000) this.savePosition();
   }
 
   /** Progress from another device came in: redraw the map, and do not leave the player inside a new wall. */
-  private catchUp() {
-    this.session.stale = false;
+  protected catchUp() {
     this.refresh();
     HOUSES.forEach((h, i) => {
       if (this.session.save.chapter > i && Math.abs(this.player.x - h.x) < 175 && Math.abs(this.player.y - h.y + 50) < 75) {
@@ -284,47 +173,10 @@ export class WorldScene extends Phaser.Scene {
     if (Math.abs(this.player.x - DEN.x) < 175 && Math.abs(this.player.y - DEN.y + 50) < 75) this.player.setPosition(WOLF_SPOT.x + 95, WOLF_SPOT.y + 15);
   }
 
-  private savePosition() {
-    this.sinceSave = 0;
-    const s = this.session.save;
-    const x = Math.round(this.player.x);
-    const y = Math.round(this.player.y);
-    if (Math.hypot(x - s.x, y - s.y) > 4) void this.session.set({ ...s, x, y });
-  }
-
-  private move(time: number, delta: number) {
-    const k = this.keys;
-    const v = new Phaser.Math.Vector2(
-      Number(k.D.isDown || k.RIGHT.isDown) - Number(k.A.isDown || k.LEFT.isDown),
-      Number(k.S.isDown || k.DOWN.isDown) - Number(k.W.isDown || k.UP.isDown));
-    if (v.lengthSq()) {
-      this.goal = null;
-      this.visiting = null;
-    } else {
-      if (this.visiting !== null) {
-        const at = this.place(this.visiting);
-        const beside = this.visiting < CAMP ? (this.player.x < at.x ? -75 : 75) : 0;
-        this.goal = { x: at.x + beside, y: at.y + 12 };
-      } else if (this.holding) {
-        const p = this.input.activePointer.positionToCamera(this.cameras.main) as Phaser.Math.Vector2;
-        this.goal = { x: p.x, y: p.y };
-      }
-      if (this.goal) {
-        v.set(this.goal.x - this.player.x, this.goal.y - this.player.y);
-        if (v.length() < 8) { v.set(0, 0); this.goal = null; }
-      }
-    }
-    const body = this.player.body as Phaser.Physics.Arcade.Body;
-    // Give up on a goal behind an obstacle, instead of walking into it forever.
-    const moved = Math.hypot(body.deltaX(), body.deltaY());
-    this.stuckFor = this.goal && !this.holding && moved < 0.5 ? this.stuckFor + delta : 0;
-    if (this.stuckFor > 500) { this.goal = null; this.visiting = null; this.stuckFor = 0; v.set(0, 0); }
-    if (v.lengthSq()) {
-      v.normalize().scale(SPEED);
-      if (Math.abs(v.x) > 20) this.player.setFlipX(v.x < 0);
-    }
-    this.player.setVelocity(v.x, v.y).setAngle(v.lengthSq() ? Math.sin(time / 95) * 3 : 0);
-    this.actors[0].walking = v.lengthSq() > 0;
+  protected standAt(i: number): Spot {
+    const at = this.place(i);
+    const beside = i < CAMP ? (this.player.x < at.x ? -75 : 75) : 0;
+    return { x: at.x + beside, y: at.y + 12 };
   }
 
   /** Where to stand to visit a friend, the camp or the pond. */
@@ -348,7 +200,7 @@ export class WorldScene extends Phaser.Scene {
       this.items.delete(id);
       this.tweens.killTweensOf(img);
       this.guide.progress();
-      void this.session.set({ ...next, x: Math.round(this.player.x), y: Math.round(this.player.y) });
+      void this.session.set({ ...next, ...this.here() });
       if (kind === 'duck') {
         img.destroy();
         sfx.quack();
@@ -446,22 +298,21 @@ export class WorldScene extends Phaser.Scene {
   }
 
   /** The next place in the story, for the bird. */
-  private nextPlace(): Spot | null {
+  protected nextPlace(): Spot | null {
     const s = this.session.save;
-    const near = (all: Spot[]) => all.reduce<Spot | null>((best, p) => (!best || Phaser.Math.Distance.BetweenPoints(p, this.player) < Phaser.Math.Distance.BetweenPoints(best, this.player) ? p : best), null);
     const friends = S.wanted(s);
-    if (friends.length) return near(friends.map((i) => this.place(i)));
+    if (friends.length) return this.nearest(friends.map((i) => this.place(i)));
     const items = (kind: string) => [...this.items].filter(([id]) => id.startsWith(`${kind}-`)).map(([, img]) => img);
     const q = S.currentQuest(s);
-    if (q) return near(items(q.material));
-    if (!s.found.includes('nest-0')) return S.has(s, 'duck') === 3 ? { x: POND.x, y: POND.y } : near(items('duck'));
-    return near(items('candy'));
+    if (q) return this.nearest(items(q.material));
+    if (!s.found.includes('nest-0')) return S.has(s, 'duck') === 3 ? { x: POND.x, y: POND.y } : this.nearest(items('duck'));
+    return this.nearest(items('candy'));
   }
 
-  private waiting() {
+  protected waiting(): Waiting[] {
     const s = this.session.save;
     const icon = s.chapter === S.WOLF_CHAPTER ? 'alert' as const : s.chapter >= S.HOME_CHAPTER ? 'home' as const : s.phase === 'build' ? 'build' as const : 'talk' as const;
-    const out: { at: Img; icon: 'alert' | 'home' | 'build' | 'talk' | 'duck' }[] = S.wanted(s).map((i) => ({ at: i === S.WOLF ? this.wolf : this.pigs[i], icon }));
+    const out: Waiting[] = S.wanted(s).map((i) => ({ at: i === S.WOLF ? this.wolf : this.pigs[i], icon }));
     if (out.length < 3 && !s.found.includes('nest-0')) out.push({ at: this.ducks.mother, icon: 'duck' });
     return out;
   }
@@ -476,18 +327,6 @@ export class WorldScene extends Phaser.Scene {
     if (tapped !== null && dist(tapped) < (tapped >= CAMP ? 60 : 105)) void this.meet(tapped);
     else if (auto !== undefined) void this.meet(auto);
     else if (pond && !s.found.includes('nest-0') && (S.has(s, 'duck') === 3 || !this.metDuck)) void this.meet(DUCK);
-  }
-
-  /** Dialogue and little films: the map waits, and the menu is out of the way. */
-  private async scenePlay(run: () => Promise<void>) {
-    this.busy = true;
-    this.visiting = null;
-    this.hud.visible(false);
-    try { await run(); } finally {
-      this.busy = false;
-      this.hud.visible(true);
-      this.guide.progress();
-    }
   }
 
   private meet = (i: number) => {
@@ -563,7 +402,7 @@ export class WorldScene extends Phaser.Scene {
     this.look('wolf', this.wolf);
     await this.otterSays('otter-wow', i === 0 ? t('咦？那个大大的影子是谁？', 'Oh? Who was that big shadow?') : t('又是他！每次都跑得好快。', 'Him again! He always runs away so fast.'), t('他掉了一张纸，去看看吧！', 'He lost a piece of paper. Let\'s have a look!'));
     await this.pan(this.player.x, this.player.y, 700);
-    cam.startFollow(this.player, true, 0.12, 0.12);
+    this.follow();
   }
 
   private showDrawing() {
@@ -643,35 +482,6 @@ export class WorldScene extends Phaser.Scene {
       this.scene.bringToTop('Build');
       this.scene.setVisible(false);
     });
-  }
-
-  private tween(config: Phaser.Types.Tweens.TweenBuilderConfig): Promise<void> {
-    return new Promise((done) => { this.tweens.add({ ...config, onComplete: () => done() }); });
-  }
-
-  private pan(x: number, y: number, ms = 900): Promise<void> {
-    return new Promise((done) => {
-      this.cameras.main.pan(x, y, ms, 'Sine.easeInOut', true, (_c: unknown, progress: number) => { if (progress === 1) done(); });
-    });
-  }
-
-  private celebrate({ x, y }: Spot) {
-    for (let i = 0; i < 16; i++) {
-      const heart = this.add.image(x, y - 120, i % 3 ? 'heart' : `flower-${i % 4}`).setScale(0.7 / ART_SCALE).setDepth(9500);
-      const a = (i / 16) * Math.PI * 2;
-      this.tweens.add({ targets: heart, x: x + Math.cos(a) * 230, y: y - 120 + Math.sin(a) * 190, alpha: 0, angle: 180, duration: 1300, ease: 'Cubic.out', onComplete: () => heart.destroy() });
-    }
-  }
-
-  private async walk(img: Img, to: Spot, ms: number) {
-    const actor = this.actors.find((a) => a.img === img)!;
-    actor.walking = true;
-    img.setFlipX(to.x < img.x);
-    const sway = this.tweens.add({ targets: img, angle: { from: -3, to: 3 }, duration: 150, yoyo: true, repeat: -1 });
-    await this.tween({ targets: img, x: to.x, y: to.y, duration: ms, onUpdate: () => img.setDepth(img.y) });
-    sway.remove();
-    actor.walking = false;
-    img.setAngle(0);
   }
 
   private async blow(house: Img, at: Spot) {
@@ -758,6 +568,6 @@ export class WorldScene extends Phaser.Scene {
     toast('wolf', t('得到贴纸：新朋友', 'New sticker: New Friend'));
     await talk(PIG_ART[2], tr(S.QUESTS[2].pig), [t('我有个主意：我们一起给大灰狼盖个家吧！', 'I have an idea: let\'s build a home for the wolf, all together!'), t('认真做一件事，慢一点也没关系。我们每个人都送他一样最好的材料！', 'When you do something with care, it is fine to be slow. Each of us will give him our very best!')], 1.1);
     await this.pan(this.player.x, this.player.y, 700);
-    cam.startFollow(this.player, true, 0.12, 0.12);
+    this.follow();
   }
 }

@@ -89,8 +89,6 @@ describe('story', () => {
   it('converts version 1 saves without losing anything', () => {
     const v1 = { version: 1, chapter: 1, phase: 'build', collected: ['wood-0', 'wood-1', 'wood-2', 'wood-3', 'wood-4'], candies: ['candy-1'], stickers: ['straw'], guess: null, ending: null, x: 500, y: 600 };
     expect(S.sanitizeSave(v1)).toEqual({ ...v1, version: 3, round: 0, found: [] });
-    expect(S.isFromNewerGame(v1)).toBe(false);
-    expect(S.isFromNewerGame({ version: 4 })).toBe(true);
   });
 
   it('converts version 2 saves; a finished story goes on with the new last chapter', () => {

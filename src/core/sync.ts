@@ -1,16 +1,16 @@
 /** Keeps one player's save in step with the cloud. Knows nothing about Supabase or the page. */
-import { mergeSaves, sameSave, type Save } from './story';
+import { mergeProgress, onlyMoved, sameProgress, type Progress } from './progress';
 
 export type CloudCode = 'offline' | 'signed-out' | 'too-new' | 'server';
 export class CloudError extends Error {
   constructor(readonly code: string, readonly seconds = 0) { super(code); }
 }
 
-export interface CloudSave { save: Save; revision: number }
+export interface CloudSave { save: Progress; revision: number }
 export interface CloudApi {
   load(): Promise<CloudSave>;
   /** Writes only if the cloud still has `revision`. Returns the new revision, or null if another device was first. */
-  write(save: Save, revision: number): Promise<number | null>;
+  write(save: Progress, revision: number): Promise<number | null>;
 }
 
 export type SyncStatus = 'saving' | 'saved' | CloudCode;
@@ -22,8 +22,8 @@ export const RETRY_DELAY = 30_000;
 const MAX_TRIES = 6;
 
 export interface SyncTarget {
-  local(): Save;
-  adopt(save: Save): Promise<void>;
+  local(): Progress;
+  adopt(save: Progress): Promise<void>;
   synced(): Promise<void>;
   status(s: SyncStatus): void;
 }
@@ -41,8 +41,7 @@ export class CloudSync {
   /** Call after every local change. */
   changed(): void {
     const cloud = this.cloud?.save;
-    const onlyMoved = !!cloud && sameSave({ ...this.target.local(), x: 0, y: 0 }, { ...cloud, x: 0, y: 0 });
-    this.schedule(onlyMoved ? POSITION_DELAY : PROGRESS_DELAY);
+    this.schedule(cloud && onlyMoved(this.target.local(), cloud) ? POSITION_DELAY : PROGRESS_DELAY);
   }
 
   private schedule(delay: number): void {
@@ -86,9 +85,9 @@ export class CloudSync {
         this.cloud = cloud;
         // Read the local save only now: the child kept playing during the request.
         const local = this.target.local();
-        const merged = mergeSaves(local, cloud.save);
-        if (!sameSave(merged, local)) await this.target.adopt(merged);
-        if (sameSave(merged, cloud.save)) {
+        const merged = mergeProgress(local, cloud.save);
+        if (!sameProgress(merged, local)) await this.target.adopt(merged);
+        if (sameProgress(merged, cloud.save)) {
           await this.target.synced();
           this.report('saved');
           return;

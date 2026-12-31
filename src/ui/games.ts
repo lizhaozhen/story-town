@@ -4,7 +4,8 @@ import { h } from './dom';
 import { hush, sfx, speak } from './sound';
 import { button, pic, root } from './ui';
 
-export interface Page { art: string[]; text: string }
+/** `back`: the picture behind it; the town if it is not given. */
+export interface Page { art: string[]; text: string; back?: string }
 
 /** One picture with a few lines under it, page by page. */
 export async function storybook(pages: Page[]): Promise<void> {
@@ -15,7 +16,7 @@ export async function storybook(pages: Page[]): Promise<void> {
   const veil = h('div', { className: 'veil' }, h('div', { className: 'card book', role: 'dialog', ariaModal: 'true', ariaLabel: t('故事书', 'Story book') }, scene, text, h('div', { className: 'row' }, next, skip)));
   root().append(veil);
   for (const [i, page] of pages.entries()) {
-    scene.replaceChildren(pic('view', 'book-back'), ...page.art.map((a) => pic(a, a.startsWith('house') || a.startsWith('drawing') ? 'wide' : '')));
+    scene.replaceChildren(pic(page.back ?? 'view', 'book-back'), ...page.art.map((a) => pic(a, a.startsWith('house') || a.startsWith('drawing') ? 'wide' : '')));
     text.textContent = page.text;
     next.textContent = i === pages.length - 1 ? t('好的！', 'OK!') : t('翻页', 'Next page');
     next.focus();
@@ -30,16 +31,16 @@ export async function storybook(pages: Page[]): Promise<void> {
   veil.remove();
 }
 
-function panel(title: string, ...children: (Node | null)[]) {
+export function panel(title: string, ...children: (Node | null)[]) {
   const note = h('p', { className: 'hint-text', role: 'status' });
   const veil = h('div', { className: 'veil' }, h('div', { className: 'card', role: 'dialog', ariaModal: 'true', ariaLabel: title }, h('h2', {}, title), ...children, note));
   root().append(veil);
   speak(title);
   return { note, close: () => { hush(); veil.remove(); } };
 }
-const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+export const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** Shake a wrong answer a little; the child simply tries again. */
-function wobble(el: HTMLElement) { el.classList.remove('wobble'); void el.offsetWidth; el.classList.add('wobble'); }
+export function wobble(el: HTMLElement) { el.classList.remove('wobble'); void el.offsetWidth; el.classList.add('wobble'); }
 
 type Tile = 'star' | 'heart' | 'leaf';
 const TILE_NAMES = (): Record<Tile, string> => ({ star: t('星星', 'Star'), heart: t('爱心', 'Heart'), leaf: t('叶子', 'Leaf') });

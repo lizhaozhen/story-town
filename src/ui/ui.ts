@@ -1,27 +1,17 @@
 /** Everything drawn with HTML on top of the game: task bar, dialogue, menus. Accounts are in accounts.ts. */
 import type { Account } from '../core/accounts';
 import { t } from '../core/i18n';
-import { CANDY_TOTAL, currentQuest, objective, type Save, type Sticker } from '../core/story';
 import type { SyncStatus } from '../core/sync';
 import { artUrl } from '../game/art';
 import { h } from './dom';
 import { otherLanguage, switchLanguage } from './language';
 import { hush, sfx, soundOn, speak, toggleSound } from './sound';
+import type { StoryInfo } from './stories';
 
 export const root = () => document.getElementById('ui')!;
 export const pic = (key: string, className = '') => h('img', { src: artUrl(key), alt: '', className, draggable: false });
 export const button = (label: string, onclick: () => void, className = 'btn') =>
   h('button', { type: 'button', className, onclick: () => { sfx.tap(); onclick(); } }, label);
-
-export const stickerList = (): { id: Sticker; art: string; name: string; how: string }[] => [
-  { id: 'straw', art: 'house-straw', name: t('稻草房', 'Straw house'), how: t('帮呼呼盖房子', 'Help Snoozy build') },
-  { id: 'wood', art: 'house-wood', name: t('木头房', 'Wooden house'), how: t('帮跳跳盖房子', 'Help Hoppy build') },
-  { id: 'brick', art: 'house-brick', name: t('砖头房', 'Brick house'), how: t('帮稳稳盖房子', 'Help Steady build') },
-  { id: 'wolf', art: 'wolf', name: t('新朋友', 'New Friend'), how: t('听完整个故事', 'Finish the story') },
-  { id: 'home', art: 'house-home', name: t('大家的家', 'A home from everyone'), how: t('给大灰狼盖新家', 'Build the wolf a home') },
-  { id: 'duck', art: 'duck', name: t('鸭子一家', 'Duck family'), how: t('找到 3 只小鸭子', 'Find 3 ducklings') },
-  { id: 'candy', art: 'candy', name: t('糖果大王', 'Candy Champion'), how: t('找到 12 颗糖果', 'Find 12 candies') },
-];
 
 export function modal(title: string, ...children: (Node | string | null)[]) {
   const box = h('div', { className: 'card', role: 'dialog', ariaModal: 'true', ariaLabel: title }, h('h2', {}, title), ...children);
@@ -33,14 +23,14 @@ export function modal(title: string, ...children: (Node | string | null)[]) {
 
 // ---------- In the game ----------
 
-export interface HudActions { hint: () => void; replay: () => void; leave: () => void; exportCode: () => Promise<string> }
+export interface HudActions { hint: () => void; /** The texts of the map must be drawn again. */ language?: () => void; replay: () => void; stories: () => void; leave: () => void; exportCode: () => Promise<string> }
 
 const cloudText = (s: SyncStatus): string => ({
   saving: t('正在存到云端……', 'Saving to the cloud...'), saved: t('已存到云端', 'Saved to the cloud'), offline: t('没有网络，先存在这台设备', 'No internet: saved on this device for now'),
   'signed-out': t('登录过期了，请退出后重新登录', 'Login expired: please leave and log in again'), 'too-new': t('游戏有新版本，请刷新网页', 'There is a new version: please reload the page'), server: t('云端暂时没反应，先存在这台设备', 'The cloud is not answering: saved on this device for now'),
 })[s];
 
-export class Hud {
+export class Hud<T = unknown> {
   private task = h('span', { className: 'task-text' });
   private icon = h('img', { alt: '', className: 'task-icon' });
   private candy = h('span', {});
@@ -48,29 +38,29 @@ export class Hud {
   private el!: HTMLElement;
   private timer = 0;
 
-  constructor(private account: Account, private actions: HudActions) { this.build(); }
+  constructor(private account: Account, private story: StoryInfo<T>, private actions: HudActions) { this.build(); }
 
   /** Again after a change of language. */
   private build() {
     this.saved.textContent = this.account.cloud ? cloudText(this.cloudStatus) : t('已自动保存', 'Saved');
     const sound = button(soundOn() ? t('声音：开', 'Sound: on') : t('声音：关', 'Sound: off'), () => { sound.textContent = toggleSound() ? t('声音：开', 'Sound: on') : t('声音：关', 'Sound: off'); }, 'chip');
     this.el = h('div', { className: 'hud' },
-      h('button', { type: 'button', className: 'task', title: t('叫小鸟来带路', 'Call the bird to show the way'), onclick: () => { sfx.tap(); this.actions.hint(); } }, this.icon, h('span', { role: 'status' }, this.task)),
+      h('button', { type: 'button', className: 'task', title: this.story.help(), onclick: () => { sfx.tap(); this.actions.hint(); } }, this.icon, h('span', { role: 'status' }, this.task)),
       h('div', { className: 'side' },
-        h('span', { className: 'chip candy' }, pic('candy'), this.candy), sound,
+        h('span', { className: 'chip candy' }, pic(this.story.candy), this.candy), sound,
         button(t('贴纸', 'Stickers'), () => this.stickers(), 'chip'), button(t('菜单', 'Menu'), () => this.menu(), 'chip')),
       this.saved);
     root().replaceChildren(this.el);
   }
 
-  private save!: Save;
-  update(s: Save) {
+  private save!: T;
+  update(s: T) {
     this.save = s;
-    const o = objective(s);
+    const o = this.story.objective(s);
     this.task.textContent = o.need ? `${o.text}  ${o.have} / ${o.need}` : o.text;
-    const q = currentQuest(s);
-    this.icon.src = artUrl(q ? (s.phase === 'gather' ? q.material : `pig-${q.material}`) : s.chapter === 3 ? 'pig-brick' : s.chapter === 4 ? 'wolf' : s.found.includes('nest-0') ? 'candy' : 'duckling');
-    this.candy.textContent = `${s.candies.length} / ${CANDY_TOTAL}`;
+    this.icon.src = artUrl(this.story.icon(s));
+    const c = this.story.candies(s);
+    this.candy.textContent = `${c.have} / ${c.total}`;
     if (!this.account.cloud) this.flash();
   }
 
@@ -95,8 +85,8 @@ export class Hud {
 
   private stickers() {
     const m = modal(t(`${this.account.name}的贴纸册`, `${this.account.name}’s stickers`),
-      h('div', { className: 'stickers' }, ...stickerList().map((s) => {
-        const got = this.save.stickers.includes(s.id);
+      h('div', { className: 'stickers' }, ...this.story.stickers().map((s) => {
+        const got = this.story.earned(this.save).includes(s.id);
         return h('figure', { className: got ? 'got' : '' }, pic(s.art), h('figcaption', {}, got ? s.name : s.how));
       })), h('div', { className: 'row' }, button(t('回到游戏', 'Back to the game'), () => m.close())));
   }
@@ -105,14 +95,15 @@ export class Hud {
     const cloud = !!this.account.cloud;
     const m = modal(t('菜单', 'Menu'), cloud ? h('p', { className: 'note' }, cloudText(this.cloudStatus)) : null, h('div', { className: 'stack' },
       button(t('回到游戏', 'Back to the game'), () => m.close()),
-      button(otherLanguage(), () => { m.close(); switchLanguage(); this.build(); this.update(this.save); }, 'btn quiet'),
+      button(otherLanguage(), () => { m.close(); switchLanguage(); this.build(); this.update(this.save); this.actions.language?.(); }, 'btn quiet'),
       button(t('重新玩这个故事', 'Play the story again'), () => { m.close(); this.confirmReplay(); }, 'btn quiet'),
+      button(t('换一个故事', 'Choose another story'), () => { m.close(); this.actions.stories(); }, 'btn quiet'),
       button(t('存档码（换设备用）', 'Save code (for another device)'), () => { m.close(); void this.code(); }, 'btn quiet'),
       button(cloud ? t('退出，换一个玩家', 'Log out, change player') : t('换一个玩家', 'Change player'), () => { m.close(); this.actions.leave(); }, 'btn quiet')));
   }
 
   private confirmReplay() {
-    const m = modal(t('从头再玩一次？', 'Start again?'), h('p', {}, t('房子要重新盖，贴纸和糖果会留着。', 'You will build the houses again. Stickers and candies stay.')),
+    const m = modal(t('从头再玩一次？', 'Start again?'), h('p', {}, this.story.again()),
       h('div', { className: 'row' }, button(t('从头玩', 'Start again'), () => { m.close(); this.actions.replay(); }), button(t('不用了', 'No, thanks'), () => m.close(), 'btn quiet')));
   }
 

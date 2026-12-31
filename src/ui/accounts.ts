@@ -3,11 +3,12 @@ import type { Cloud, LoggedIn } from '../cloud/cloud';
 import { MIN_PASSWORD, suggestPassword } from '../cloud/password';
 import { AVATARS, AccountError, MAX_ACCOUNTS, MAX_NAME, cleanName, type Account, type AccountStore, type Avatar } from '../core/accounts';
 import { t } from '../core/i18n';
-import { STICKERS, newSave } from '../core/story';
+import { newProgress } from '../core/progress';
 import { CloudError } from '../core/sync';
 import { h } from './dom';
 import { otherLanguage, switchLanguage } from './language';
 import { hush, sfx } from './sound';
+import { STICKER_TOTAL, stickerCount } from './stories';
 import { button, modal, pic, root } from './ui';
 
 export interface Accounts { store: AccountStore; cloud: Cloud | null; play: (a: Account) => void }
@@ -100,7 +101,7 @@ export async function showAccounts(ctx: Accounts): Promise<void> {
   };
   const tiles = accounts.map((a) => h('div', { className: 'player' },
     h('button', { type: 'button', className: 'player-main', onclick: () => { sfx.tap(); open(a); } },
-      pic(a.avatar), h('strong', {}, a.name), h('small', {}, t(`贴纸 ${a.save.stickers.length} / ${STICKERS.length}`, `Stickers ${a.save.stickers.length} / ${STICKERS.length}`)),
+      pic(a.avatar), h('strong', {}, a.name), h('small', {}, t(`贴纸 ${stickerCount(a.save)} / ${STICKER_TOTAL}`, `Stickers ${stickerCount(a.save)} / ${STICKER_TOTAL}`)),
       cloud ? h('small', {}, !a.cloud ? t('只在这台设备', 'Only on this device') : isIn(a) ? t('已登录', 'Logged in') : t('要输密码', 'Needs password')) : null),
     a.cloud && cloud ? button(t('管理', 'Manage'), () => manage(ctx, cloud, a, refresh), 'link') : null,
     !a.cloud && cloud ? button(t('设密码，存到云端', 'Set a password, save online'), () => moveForm(ctx, cloud, a, play), 'link') : null,
@@ -110,8 +111,8 @@ export async function showAccounts(ctx: Accounts): Promise<void> {
   root().replaceChildren(h('main', { className: 'title' },
     pic('view', 'backdrop'),
     button(otherLanguage(), () => { switchLanguage(); refresh(); }, 'chip language'),
-    h('header', {}, h('h1', {}, t('故事小镇', 'Story Town')), h('p', {}, t('三只小猪', 'The Three Little Pigs'))),
-    h('div', { className: 'pigs' }, pic('pig-straw'), pic('otter-wave'), pic('pig-wood'), pic('pig-brick')),
+    h('header', {}, h('h1', {}, t('故事小镇', 'Story Town')), h('p', {}, t('走进故事里玩一玩', 'Step into a story'))),
+    h('div', { className: 'pigs' }, pic('pig-straw'), pic('otter-wave'), pic('maple-wave'), pic('pig-brick')),
     accounts.length ? h('p', { className: 'ask' }, t('今天谁来玩？', 'Who is playing today?')) : null,
     h('div', { className: 'players' }, ...tiles),
     h('div', { className: 'row' },
@@ -184,7 +185,7 @@ function cloudCreateForm(ctx: Accounts, cloud: Cloud, play: (a: Account) => void
   const m = modal(from ? t(`给“${from.name}”设密码`, `A password for ${from.name}`) : t('新玩家', 'New player'),
     from ? h('p', {}, t('进度、糖果和贴纸会一起存到云端。', 'Progress, candies and stickers will be saved online too.')) : null,
     form(from ? t('存到云端', 'Save online') : t('开始玩', 'Start playing'), () => m.close(), async () => {
-      const result = await cloud.create(cleanName(name.value), password.value, from?.avatar ?? avatar!.value, from?.save ?? newSave());
+      const result = await cloud.create(cleanName(name.value), password.value, from?.avatar ?? avatar!.value, from?.save ?? newProgress());
       m.close();
       await finish(ctx, result, play, from?.id);
     }, h('label', {}, t(`玩家名（最多 ${MAX_NAME} 个字，用小名，不要用真名）`, `Player name (up to ${MAX_NAME} letters, a nickname, not your real name)`), name), avatar?.field ?? null, password.field));

@@ -4,15 +4,22 @@ import { AccountStore, type Account } from './core/accounts';
 import { Cloud } from './cloud/cloud';
 import { t } from './core/i18n';
 import { Session } from './core/session';
-import { replay } from './core/story';
-import { CloudSync } from './core/sync';
+import type { GameId, Progress } from './core/progress';
+import { CloudSync, type SyncStatus } from './core/sync';
 import { ART_SCALE, renderArt } from './game/art';
 import { BuildScene } from './game/BuildScene';
+import type { WalkScene } from './game/WalkScene';
 import { WorldScene } from './game/WorldScene';
+import { FlyScene } from './magic/FlyScene';
+import { MagicScene } from './magic/MagicScene';
+import { NightScene } from './magic/NightScene';
+import { SignalScene } from './magic/SignalScene';
+import { IslandMap } from './math/IslandMap';
 import { showAccounts } from './ui/accounts';
-import { Hud, fatal, modal, button } from './ui/ui';
+import { Hud, button, fatal, modal, root } from './ui/ui';
 import { h } from './ui/dom';
 import { loadLanguage } from './ui/language';
+import { STORIES, showStories } from './ui/stories';
 
 function openStorage(): Storage | null {
   try { return window.localStorage; } catch { return null; }
@@ -27,19 +34,32 @@ const cloud = VITE_CLOUD_URL && VITE_CLOUD_KEY ? new Cloud(VITE_CLOUD_URL.replac
 const pictures = renderArt();
 const dpr = Math.min(window.devicePixelRatio || 1, ART_SCALE);
 let game: Phaser.Game | null = null;
+/** Number Island is a page, not a Phaser game. */
+let islands: IslandMap | null = null;
 let sync: CloudSync | null = null;
+/** Shows the state of the cloud while a story is open. */
+let showCloud: ((s: SyncStatus) => void) | null = null;
+/** The first scene of a story is the map. */
+const SCENES: Record<Exclude<GameId, 'math'>, { map: string; all: (new () => Phaser.Scene)[] }> = { pigs: { map: 'World', all: [WorldScene, BuildScene] }, magic: { map: 'Magic', all: [MagicScene, FlyScene, NightScene, SignalScene] } };
 let leaving = false;
 
 const size = () => [Math.round(window.innerWidth * dpr), Math.round(window.innerHeight * dpr)] as const;
 window.addEventListener('resize', () => game?.scale.resize(...size()));
 
-const title = () => showAccounts({ store, cloud, play: (a) => void play(a) });
+const title = () => showAccounts({ store, cloud, play });
+
+function stopStory() {
+  game?.destroy(true);
+  game = null;
+  islands?.destroy();
+  islands = null;
+  showCloud = null;
+}
 
 function close() {
   sync?.stop();
   sync = null;
-  game?.destroy(true);
-  game = null;
+  stopStory();
   void title();
 }
 
@@ -72,48 +92,92 @@ const stillLeave = () => new Promise<boolean>((done) => {
 window.addEventListener('online', () => void sync?.refresh());
 document.addEventListener('visibilitychange', () => void (document.hidden ? sync?.now() : sync?.refresh()));
 
-async function play(account: Account) {
-  try {
-    const art = await pictures;
-    const session = new Session(store, account.id, account.save);
-    const hud = new Hud(account, {
-      hint: () => (game?.scene.getScene('World') as WorldScene | undefined)?.callBird(),
-      leave: () => void leave(),
-      exportCode: () => store.exportCode(account.id),
-      replay: () => { void session.set(replay(session.save)); game?.scene.getScene('World').scene.restart(); },
+/** A player is chosen: keep their progress saved, and let them choose a story. */
+function play(account: Account) {
+  const session = new Session(store, account.id, account.save);
+  // The account was deleted in another tab.
+  session.onLost = () => setTimeout(close);
+  session.onChange = () => sync?.changed();
+  if (account.cloud && cloud) {
+    sync = new CloudSync(cloud.api(account.cloud.id), {
+      local: () => session.progress,
+      adopt: (progress) => session.adopt(progress),
+      synced: () => store.setPending(account.id, false),
+      status: (s) => showCloud?.(s),
     });
-    session.onChange = (s) => { hud.update(s); sync?.changed(); };
-    // The account was deleted in another tab.
-    session.onLost = () => setTimeout(close);
-    hud.update(session.save);
-    if (account.cloud && cloud) {
-      sync = new CloudSync(cloud.api(account.cloud.id), {
-        local: () => session.save,
-        adopt: (save) => session.adopt(save),
-        synced: () => store.setPending(account.id, false),
-        status: (s) => hud.cloud(s),
-      });
-      void sync.now();
-    }
+    void sync.now();
+  }
+  choose(account, session);
+}
+
+function choose(account: Account, session: Session) {
+  stopStory();
+  showStories(account, session.progress, { play: (id) => void (id === 'math' ? startIslands(account, session) : start(account, session, id)), leave: () => void leave() });
+}
+
+/** Shows the state of the cloud, and every change of the save, in the bar at the top. */
+function connect<K extends GameId>(session: Session, id: K, bar: Hud<Progress[K]>, changed: () => void = () => {}) {
+  const mine = session.game(id);
+  const report = (s: SyncStatus) => bar.cloud(s);
+  showCloud = report;
+  if (sync) report(sync.status);
+  // Not after this story was closed.
+  session.onChange = () => { if (showCloud === report) { bar.update(mine.save); changed(); } sync?.changed(); };
+  bar.update(mine.save);
+}
+
+function startIslands(account: Account, session: Session) {
+  root().replaceChildren();
+  const mine = session.game('math');
+  const bar = new Hud(account, STORIES.math, {
+    hint: () => islands?.find(),
+    language: () => islands?.draw(),
+    leave: () => void leave(),
+    stories: () => choose(account, session),
+    exportCode: () => store.exportCode(account.id),
+    replay: () => { void mine.set(STORIES.math.replay(mine.save)); islands?.replay(); },
+  });
+  connect(session, 'math', bar, () => islands?.draw());
+  islands = new IslandMap(document.getElementById('game')!, mine, bar);
+  if (import.meta.env.DEV) Object.assign(window, { __town: { islands, session, store, sync } });
+}
+
+async function start<K extends keyof typeof SCENES>(account: Account, session: Session, id: K) {
+  try {
+    root().replaceChildren();
+    const art = await pictures;
+    const mine = session.game(id);
+    const { map, all } = SCENES[id];
+    const story = STORIES[id];
+    const scene = () => game?.scene.getScene(map) as WalkScene<{ x: number; y: number }> | undefined;
+    const bar = new Hud(account, story, {
+      hint: () => scene()?.callGuide(),
+      leave: () => void leave(),
+      stories: () => choose(account, session),
+      exportCode: () => store.exportCode(account.id),
+      replay: () => { void mine.set(story.replay(mine.save)); scene()?.scene.restart(); },
+    });
+    connect(session, id, bar);
 
     const [width, height] = size();
     game = new Phaser.Game({
-      type: Phaser.AUTO, parent: 'game', width, height, backgroundColor: '#7db557', banner: false,
+      type: Phaser.AUTO, parent: 'game', width, height, backgroundColor: id === 'magic' ? '#8a80c0' : '#7db557', banner: false,
       scale: { mode: Phaser.Scale.NONE, zoom: 1 / dpr },
       physics: { default: 'arcade' },
       audio: { noAudio: true },
       callbacks: {
-        preBoot: (g) => { g.registry.set({ session, hud, dpr }); },
+        preBoot: (g) => { g.registry.set({ session: mine, hud: bar, dpr }); },
       },
       scene: [
         class Boot extends Phaser.Scene {
           constructor() { super('Boot'); }
           create() {
-            for (const [key, canvas] of art) this.textures.addCanvas(key, canvas);
-            this.scene.start('World');
+            // Phaser shows canvases with hard pixels unless it is told otherwise.
+            for (const [key, canvas] of art) this.textures.addCanvas(key, canvas)!.setFilter(Phaser.Textures.FilterMode.LINEAR);
+            this.scene.start(map);
           }
         },
-        WorldScene, BuildScene,
+        ...all,
       ],
     });
     if (import.meta.env.DEV) Object.assign(window, { __town: { game, session, store, sync } });

@@ -1,7 +1,7 @@
 /** The only file that talks to Supabase: logging in through the "player" function, and one player's row. */
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cleanAvatar, type Avatar, type CloudPlayer, type KV } from '../core/accounts';
-import { isFromNewerGame, sanitizeSave, type Save } from '../core/story';
+import { isFromNewerGame, sanitizeProgress, type Progress } from '../core/progress';
 import { CloudError, type CloudApi } from '../core/sync';
 import { publicKey } from './key';
 
@@ -74,10 +74,10 @@ export class Cloud {
     const { error } = await client.auth.setSession(session);
     if (error) throw new CloudError('server');
     this.remember(player.id);
-    return { player: { id: player.id, name: player.name, avatar: cleanAvatar(player.avatar), save: sanitizeSave(player.progress) }, recoveryCode };
+    return { player: { id: player.id, name: player.name, avatar: cleanAvatar(player.avatar), save: sanitizeProgress(player.progress) }, recoveryCode };
   }
 
-  async create(name: string, password: string, avatar: Avatar, save: Save): Promise<LoggedIn> {
+  async create(name: string, password: string, avatar: Avatar, save: Progress): Promise<LoggedIn> {
     return this.enter(await this.ask({ action: 'create', name, password, avatar, progress: save }));
   }
   async login(name: string, password: string): Promise<LoggedIn> { return this.enter(await this.ask({ action: 'login', name, password })); }
@@ -122,7 +122,7 @@ export class Cloud {
         check(error, status);
         if (!data) throw new CloudError('signed-out');
         if (isFromNewerGame(data.progress)) throw new CloudError('too-new');
-        return { save: sanitizeSave(data.progress), revision: data.revision };
+        return { save: sanitizeProgress(data.progress), revision: data.revision };
       },
       write: async (save, revision) => {
         const { data, error, status } = await (await ready()).from('players').update({ progress: save }).eq('id', id).eq('revision', revision).select('revision');

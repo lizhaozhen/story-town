@@ -6,11 +6,11 @@
  * a save made while the page is closing is not lost.
  */
 import { t } from './i18n';
-import { mergeSaves, newSave, sanitizeSave, type Save } from './story';
+import { mergeProgress, newProgress, sanitizeProgress, type Progress } from './progress';
 
-export const STORAGE_KEY = 'story-town:v2';
-/** Read once to convert old players. Never changed or removed, so it doubles as a backup. */
-export const OLD_STORAGE_KEY = 'story-town:v1';
+export const STORAGE_KEY = 'story-town:v3';
+/** Read once to convert old players, newest first. Never changed or removed, so they double as a backup. */
+export const OLD_STORAGE_KEYS = ['story-town:v2', 'story-town:v1'] as const;
 export const MAX_ACCOUNTS = 6;
 export const MAX_NAME = 8;
 export const AVATARS = ['otter', 'pig-straw', 'pig-wood', 'pig-brick', 'wolf', 'candy'] as const;
@@ -25,11 +25,11 @@ export interface Account {
   avatar: Avatar;
   createdAt: number;
   updatedAt: number;
-  save: Save;
+  save: Progress;
   cloud: CloudLink | null;
 }
 
-export interface CloudPlayer { id: string; name: string; avatar: Avatar; save: Save }
+export interface CloudPlayer { id: string; name: string; avatar: Avatar; save: Progress }
 
 export type KV = Pick<Storage, 'getItem' | 'setItem'>;
 export class AccountError extends Error {}
@@ -54,7 +54,7 @@ function parseAccount(raw: unknown): Account | null {
   const cloud = a.cloud as Partial<CloudLink> | null | undefined;
   return {
     id: a.id, name, avatar: cleanAvatar(a.avatar),
-    createdAt: time(a.createdAt), updatedAt: time(a.updatedAt), save: sanitizeSave(a.save),
+    createdAt: time(a.createdAt), updatedAt: time(a.updatedAt), save: sanitizeProgress(a.save),
     // When in doubt, assume there is something to upload.
     cloud: typeof cloud?.id === 'string' && cloud.id ? { id: cloud.id, pending: cloud.pending !== false } : null,
   };
@@ -74,7 +74,7 @@ export class AccountStore {
   private read(): Account[] {
     if (!this.kv || !this.persistent) return this.memory;
     try {
-      const data: unknown = JSON.parse(this.kv.getItem(STORAGE_KEY) ?? this.kv.getItem(OLD_STORAGE_KEY) ?? '{}');
+      const data: unknown = JSON.parse([STORAGE_KEY, ...OLD_STORAGE_KEYS].map((k) => this.kv!.getItem(k)).find((v) => v !== null) ?? '{}');
       const list = (data as { accounts?: unknown } | null)?.accounts;
       this.memory = Array.isArray(list) ? list.map(parseAccount).filter((a): a is Account => !!a) : [];
     } catch {
@@ -87,7 +87,7 @@ export class AccountStore {
     this.memory = accounts;
     if (!this.kv || !this.persistent) return;
     try {
-      this.kv.setItem(STORAGE_KEY, JSON.stringify({ version: 2, accounts }));
+      this.kv.setItem(STORAGE_KEY, JSON.stringify({ version: 3, accounts }));
     } catch {
       this.persistent = false;
     }
@@ -104,7 +104,7 @@ export class AccountStore {
 
   async get(id: string): Promise<Account | null> { return this.read().find((a) => a.id === id) ?? null; }
 
-  async create(rawName: string, avatar: Avatar, save: Save = newSave()): Promise<Account> {
+  async create(rawName: string, avatar: Avatar, save: Progress = newProgress()): Promise<Account> {
     const accounts = this.read();
     const name = cleanName(rawName);
     if (accounts.length >= MAX_ACCOUNTS) throw new AccountError(t(`最多只能有 ${MAX_ACCOUNTS} 个玩家哦。`, `There can be at most ${MAX_ACCOUNTS} players.`));
@@ -119,9 +119,9 @@ export class AccountStore {
    * Returns false when the account no longer exists (deleted in another tab). What is already stored is
    * merged in, so a second tab that is behind cannot take candies or stickers away.
    */
-  async updateSave(id: string, save: Save): Promise<boolean> {
+  async updateSave(id: string, save: Progress): Promise<boolean> {
     return this.change(id, (a) => ({
-      ...a, save: mergeSaves(save, a.save), updatedAt: this.now(), cloud: a.cloud && { ...a.cloud, pending: true },
+      ...a, save: mergeProgress(save, a.save), updatedAt: this.now(), cloud: a.cloud && { ...a.cloud, pending: true },
     }));
   }
 
@@ -140,7 +140,7 @@ export class AccountStore {
     const time = this.now();
     const account: Account = {
       id: old[0]?.id ?? this.newId(), name: player.name, avatar: player.avatar, createdAt: old[0]?.createdAt ?? time, updatedAt: time,
-      save: old.reduce((save, a) => mergeSaves(save, a.save), player.save),
+      save: old.reduce((save, a) => mergeProgress(save, a.save), player.save),
       cloud: { id: player.id, pending: old.length > 0 },
     };
     const at = accounts.findIndex((a) => old.includes(a));
