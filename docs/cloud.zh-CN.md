@@ -2,7 +2,7 @@
 
 # 云端玩家：API、数据库和同步
 
-状态：代码已完成，并在本机替身上测试过（见[测试](testing.zh-CN.md)）。**还没有连接真实的 Supabase 项目。** `.env` 为空时，所有玩家只存在设备上。设置步骤：[云端设置](cloud-setup.zh-CN.md)。
+状态：代码已完成，并在本机替身上测试过（见[测试](testing.zh-CN.md)）。2026-12-31 已连接 Supabase 项目 [evyveomhulifzsgbwowa](https://supabase.com/dashboard/project/evyveomhulifzsgbwowa)，地区 `eu-west-1`（爱尔兰）；`npm run check:cloud` 的 17 项检查全部通过。`.env` 为空时，所有玩家只存在设备上。设置步骤：[云端设置](cloud-setup.zh-CN.md)。
 
 ```mermaid
 flowchart LR
@@ -57,7 +57,7 @@ Supabase Auth 用邮箱或手机号登录，不支持用户名。所以每个玩
 
 ## 数据库
 
-源码：[supabase/migrations/0001_players.sql](../supabase/migrations/0001_players.sql)，也就是完整 DDL。
+源码：[supabase/migrations/0001_players.sql](../supabase/migrations/0001_players.sql)，也就是完整 DDL；另有 [0002_function_reads_players.sql](../supabase/migrations/0002_function_reads_players.sql)：`grant select on public.players to service_role`。Supabase 新项目不会让任何角色自动访问新表，缺少这一条时，建玩家和登录都会返回 `server`（502）。
 
 ```mermaid
 erDiagram

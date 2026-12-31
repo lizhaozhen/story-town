@@ -2,7 +2,7 @@ English | [中文](cloud.zh-CN.md)
 
 # Cloud players: API, database and sync
 
-Status: finished in code and tested against a local stand-in (see [testing](testing.md)). **Not yet connected to a real Supabase project.** While `.env` is empty the game keeps all players on the device. Setup: [cloud-setup](cloud-setup.md).
+Status: finished in code and tested against a local stand-in (see [testing](testing.md)). Connected on 2026-12-31 to the Supabase project [evyveomhulifzsgbwowa](https://supabase.com/dashboard/project/evyveomhulifzsgbwowa), region `eu-west-1` (Ireland); all 17 checks of `npm run check:cloud` passed. While `.env` is empty the game keeps all players on the device. Setup: [cloud-setup](cloud-setup.md).
 
 ```mermaid
 flowchart LR
@@ -57,7 +57,7 @@ Errors look like `{"error": "locked", "seconds": 900}`:
 
 ## Database
 
-Source: [supabase/migrations/0001_players.sql](../supabase/migrations/0001_players.sql), which is the full DDL.
+Source: [supabase/migrations/0001_players.sql](../supabase/migrations/0001_players.sql), which is the full DDL, and [0002_function_reads_players.sql](../supabase/migrations/0002_function_reads_players.sql): `grant select on public.players to service_role`. New Supabase projects give no role access to new tables, so without it creating a player and logging in end with `server` (502).
 
 ```mermaid
 erDiagram

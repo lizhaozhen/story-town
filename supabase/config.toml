@@ -1,4 +1,11 @@
-# Only used when deploying with the Supabase CLI. The function checks the password itself, and
-# publishable keys are not JWTs, so the platform's JWT check is off.
+# Settings for the Supabase CLI. Only what is written here is pushed to the project.
+
+# Players are made only by the "player" function, never by a direct sign-up.
+[auth]
+enable_signup = false
+minimum_password_length = 8
+
+# The function checks the password itself, and publishable keys are not JWTs, so the platform's JWT
+# check is off.
 [functions.player]
 verify_jwt = false

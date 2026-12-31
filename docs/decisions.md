@@ -31,7 +31,6 @@ English | [中文](decisions.zh-CN.md)
 
 | Item | Plan |
 |---|---|
-| Connect the real Supabase project | [cloud-setup](cloud-setup.md), then `npm run check:cloud` |
 | A separate voice per character | Sample lines first, then all lines |
 | Recorded voices (parent or child) | Play an audio file per line, with browser speech as backup |
 | Background music | Original music with its own switch |

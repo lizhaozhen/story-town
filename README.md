@@ -17,7 +17,7 @@ Small browser games for young children, in Chinese or English. All pictures, dia
 - Number Island: 25 levels with 20 kinds of questions (counting, shapes, sums, measuring, logic), for 3-4, 5-6 or 7-8 years, 75 stars, 7 stickers
 - Nobody can lose. No arrows: bubbles show who is waiting, and a bird or a glowing leaf shows the way
 - Up to 6 player accounts on one device, each with its own automatic save for every story
-- Optional cloud saves: each player has a name and password and can go on playing on any computer ([not connected yet](docs/cloud-setup.md))
+- Optional cloud saves: each player has a name and password and can go on playing on any computer ([setup](docs/cloud-setup.md))
 - Chinese and English, for text and voice; switch on the title screen or in the menu
 - Mouse, touch and keyboard; tablet, phone and computer
 - Static site: no tracking, ready for GitHub Pages; only cloud saves need an outside service

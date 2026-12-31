@@ -37,7 +37,9 @@ Chapters 4 and 5 of The Cloud School, 2026-12-30: a version 2 player who had fin
 
 Number Island, 2026-12-30: a new player from the storybook through all 25 levels to the ending, in Chinese for ages 5-6 at 1180 x 820. The first level was opened and its first question answered with real clicks, one of them wrong; the rest was steered by a script that tries all options. After a reload, the story again in English for ages 7-8 at 375 x 700: 110 questions, all solvable, no errors, no Chinese on screen or in the voice. That run found rows of the "how many more" question wider than a phone; fixed, and 40 of them checked again. Every level was opened 3 times for each age at 375 x 700, and nothing else was too wide. Some levels at 812 x 375, the sticker book, changing the age, playing again, and going from Number Island to each of the other two stories. For ages 3-4 levels were only opened, not played to the end.
 
-**Not checked**: a real Supabase project, a real iPad or phone, Safari and Firefox, how voice and sounds are heard, the deploy workflow on GitHub, printing the recovery code.
+Real Supabase project, 2026-12-31: `npm run check:cloud`, 17 of 17 checks passed. The first run failed, because the function had no right to read `players`; the stand-in now has the same default rights as a new project, and 12 tests failed there until migration `0002` was added.
+
+**Not checked**: a real iPad or phone, Safari and Firefox, how voice and sounds are heard, printing the recovery code; creating a player and logging in through the browser page with the real cloud project.
 
 ## Checked by hand in version 0.1.0
 
@@ -47,11 +49,11 @@ In the Claude desktop browser (Chromium) at 1180 x 820 and 375 x 812: account cr
 
 ## Size
 
-Measured from `npm run build`, version 0.2.0, cloud saves off. Turning them on adds a separate file of 230 kB (61 kB gzip):
+Measured from `npm run build`, version 0.2.0, cloud saves on. A separate file of 230 kB (61 kB gzip) for the cloud comes on top; it is not built while `.env` is empty:
 
 | File | Size | Gzip |
 |---|---|---|
-| JavaScript (mostly Phaser) | 1,527 kB | 446 kB |
+| JavaScript (mostly Phaser) | 1,536 kB | 450 kB |
 | CSS | 26.0 kB | 7.1 kB |
 | HTML | 0.8 kB | 0.6 kB |
 

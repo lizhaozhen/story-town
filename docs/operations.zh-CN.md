@@ -18,8 +18,8 @@
 
 | 变量 | 默认值 | 影响 |
 |---|---|---|
-| `VITE_CLOUD_URL` | 空 | Supabase 项目网址。两个都填了才会打开云端存档 |
-| `VITE_CLOUD_KEY` | 空 | publishable key；填 secret key 会停止构建 |
+| `VITE_CLOUD_URL` | `https://evyveomhulifzsgbwowa.supabase.co` | Supabase 项目网址。两个都填了才会打开云端存档 |
+| `VITE_CLOUD_KEY` | `sb_publishable_…`, 本来就是公开的 | publishable key；填 secret key 会停止构建 |
 
 | 设置 | 位置 | 值 |
 |---|---|---|

@@ -3,7 +3,7 @@
  * (PGlite) running our real migration, and the "player" function is the real one. Supabase Auth and
  * the REST gateway are imitated, only as far as the game uses them. Nothing is kept after it stops.
  */
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { PGlite } from '@electric-sql/pglite';
 import { handle } from '../supabase/functions/player/index.ts';
@@ -22,8 +22,10 @@ export async function fakeSupabase(url = 'http://fake.test') {
     create schema auth; create table auth.users (id uuid primary key, email text unique);
     create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.sub', true), '')::uuid $$;
     grant usage on schema auth, public to anon, authenticated, service_role;
-    alter default privileges in schema public grant all on tables to anon, authenticated, service_role;`);
-  await db.exec(readFileSync(new URL('../supabase/migrations/0001_players.sql', import.meta.url), 'utf8'));
+    -- As in new projects: no role can read or write a new table until a migration grants it.
+    alter default privileges in schema public grant truncate, references, trigger on tables to anon, authenticated, service_role;`);
+  const migrations = new URL('../supabase/migrations/', import.meta.url);
+  for (const file of readdirSync(migrations).sort()) await db.exec(readFileSync(new URL(file, migrations), 'utf8'));
 
   const passwords = new Map<string, string>();
   const sessions = new Map<string, { user: string; id: string }>();

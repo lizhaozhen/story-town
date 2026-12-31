@@ -31,6 +31,7 @@ Everything runs in the browser. Without cloud saves there are no network calls a
 | Vite | 7.3.8 | Dev server and build | Fast, static output, relative paths |
 | Vitest | 4.1.12 | Unit tests | Shares the Vite setup |
 | supabase-js | 2.121.0 | Login session and one player's row; loaded only when cloud saves are on | Official client; renews sessions correctly |
+| Supabase CLI | 3.8.0 | Database changes, settings and the function of the cloud project; development only | Changes stay in files in the repository instead of clicks in the Dashboard |
 | PGlite | 0.6.4 | Tests only: real Postgres inside Node | Tests the access rules without an account or Docker |
 | HTML/CSS | - | Menus, forms, dialogue | Text input, focus and screen readers work without extra code |
 

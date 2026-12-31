@@ -18,8 +18,8 @@ Two environment variables in [.env](../.env), both public and read when building
 
 | Variable | Default | Effect |
 |---|---|---|
-| `VITE_CLOUD_URL` | empty | Supabase project URL. Cloud saves are on only when both are set |
-| `VITE_CLOUD_KEY` | empty | Publishable key; the build stops on a secret key |
+| `VITE_CLOUD_URL` | `https://evyveomhulifzsgbwowa.supabase.co` | Supabase project URL. Cloud saves are on only when both are set |
+| `VITE_CLOUD_KEY` | `sb_publishable_…`, public by design | Publishable key; the build stops on a secret key |
 
 | Setting | Where | Value |
 |---|---|---|

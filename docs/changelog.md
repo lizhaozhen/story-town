@@ -4,7 +4,7 @@ English | [中文](changelog.zh-CN.md)
 
 ## 0.2.0 (not released)
 
-- Players can have a password and a cloud copy, with recovery code, login lock and merging of two devices. Off until a Supabase project is connected.
+- Players can have a password and a cloud copy, with recovery code, login lock and merging of two devices. Connected to a Supabase project on 2026-12-31; migration `0002` lets the `player` function read players, which new projects do not allow by default.
 - The whole game in Chinese and English, text and voice.
 - Save format 2 adds `round`; version 1 players are converted and their old data is kept as a backup.
 - `AccountStore` and `Session` are asynchronous. A second tab can no longer remove candies or stickers.
