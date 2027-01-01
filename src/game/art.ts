@@ -10,6 +10,7 @@ import { INGREDIENTS } from '../magic/potion';
 import { SIGN_NAMES } from '../magic/signs';
 import { MAGIC_WORLD } from '../magic/story';
 import * as I from '../math/pictures';
+import * as T from '../train/pictures';
 import * as C from './pictures/characters';
 import * as H from './pictures/houses';
 import * as N from './pictures/nature';
@@ -106,6 +107,13 @@ page('lighthouse', 100, 180, 200, 360, () => I.lighthouse(false)); page('lightho
 page('pearl', 80, 80, 80, 80, I.pearl); page('basket', 240, 150, 240, 150, I.basket); page('hat', 160, 110, 160, 110, I.hat); page('stone', 60, 60, 120, 120, I.stone);
 page('sea', 1180, 760, 1180, 760, () => I.sea(false)); page('sea-night', 1180, 760, 1180, 760, () => I.sea(true));
 [0, 1, 2, 3, 4].forEach((i) => page(`isle-${i}`, 580, 300, 580, 300, () => I.island(i)));
+
+// So is The Number Express.
+for (const face of ['calm', 'wave', 'wow', 'think'] as const) page(`chestnut${face === 'calm' ? '' : `-${face}`}`, 120, 135, 240, 270, () => T.chestnut(face));
+for (const [key, draw] of Object.entries({ bunny: T.bunny, squirrel: T.squirrel, bruno: T.bruno, kitty: T.kitty, sheep: T.sheep, elephant: T.elephant })) page(key, 120, 135, 240, 270, draw);
+page('fuzzy', 130, 95, 260, 190, () => T.fuzzy(false)); page('fuzzy-happy', 130, 95, 260, 190, () => T.fuzzy(true)); page('toot', 160, 115, 320, 230, T.toot);
+page('lamp', 45, 105, 90, 210, () => T.lamp(false)); page('lamp-on', 45, 105, 90, 210, () => T.lamp(true));
+[0, 1, 2, 3, 4, 5].forEach((g) => page(`station-${g}`, 1180, 760, 1180, 760, () => T.station(g))); page('station-foggy', 1180, 760, 1180, 760, () => T.station(0, 'fog')); page('station-rainbow', 1180, 760, 1180, 760, () => T.station(0, 'rainbow'));
 
 const urls = new Map<string, string>();
 export function artUrl(key: string): string {

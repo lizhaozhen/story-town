@@ -7,7 +7,7 @@ export default defineConfig(({ mode }) => {
   publicKey(loadEnv(mode, process.cwd(), 'VITE_').VITE_CLOUD_KEY ?? '');
   return {
     base: './',
-    build: { chunkSizeWarningLimit: 1600 },
+    build: { chunkSizeWarningLimit: 1800 },
     server: { port: 5180, strictPort: true },
   };
 });

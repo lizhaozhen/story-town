@@ -2,7 +2,7 @@ English | [中文](testing.zh-CN.md)
 
 # Testing and performance
 
-`npm test` runs 108 tests in 11 files, without a browser.
+`npm test` runs 120 tests in 12 files, without a browser.
 
 | File | Covers |
 |---|---|
@@ -12,6 +12,7 @@ English | [中文](testing.zh-CN.md)
 | [tests/magic.test.ts](../tests/magic.test.ts) | The Cloud School: whole story, steps out of order, repeats, replay, broken saves, merging; drawing every sign in both directions, in parts, badly, or dot by dot; recipes, stirring, stars and clouds; finding shadows, the signal, teacups, candy sticker; converting versions 1 and 2; positions and the way through the gate |
 | [tests/math.test.ts](../tests/math.test.ts) | Number Island: 400 questions of each of the 20 kinds and 3 ages (one right answer, no equal options, solvable), known pictures, English without Chinese, all levels; stars, stickers, replay, broken saves, merging (500 random triples in any order) |
 | [tests/hard.test.ts](../tests/hard.test.ts) | The hard questions of Number Island, tiers 3 to 5 of all 20 kinds: every answer worked out again in another way from the text of the question, whole numbers, both languages |
+| [tests/train.test.ts](../tests/train.test.ts) | The Number Express: 250 questions of each of the 30 lessons and 3 tiers; every equation in the explanations is worked out again, and the word problems of 35 kinds are solved again from the numbers in their text; drawings, both languages, no repeated question; stars, stickers, replay, broken saves, merging (500 random triples in any order) |
 | [tests/sync.test.ts](../tests/sync.test.ts) | Upload timing, two devices at once, no network, newer game version |
 | [tests/cloud.test.ts](../tests/cloud.test.ts) | Create, log in, lock, recover, remove; a second player cannot read or change the first; weak passwords; secret keys |
 | [tests/i18n.test.ts](../tests/i18n.test.ts) | Every Chinese text in the code has an English one; switching; English password suggestions |
@@ -21,6 +22,8 @@ English | [中文](testing.zh-CN.md)
 Tests create their own data; there is no seed script. [tests/fake-supabase.ts](../tests/fake-supabase.ts) runs the real database script in real Postgres (PGlite) and the real Edge Function code, but only imitates Supabase Auth and its gateway.
 
 ## Checked in version 0.2.0
+
+The Number Express, 2027-01-01, in headless Chromium with the development server and no cloud: a script played a new player through all 36 stops to the rainbow in Chinese at 1180 x 820, and 15 stops in English at 375 x 812. It answered with the results of the question maker, with two wrong answers on purpose in some places. No errors and nothing wider than the screen. A second script checked going on after a reload, the choice between story, lesson and questions when a lesson is repeated, playing again, switching the language, and going to Number Island and back. Before the release, the production build with touch in the sizes of an iPhone 13 and an iPad Mini: an older save without `train` was imported, a lesson finished and reloaded, and the other three stories opened; the station fits 8 screen sizes from 375 x 667 to 1180 x 820. Not checked: a real phone or tablet, the sound of the voice, and children playing it.
 
 In the Claude desktop browser (Chromium), with `npm run dev:cloud`: a version 1 player was given a password and kept their progress; a second session added candies during play and both sides kept everything; no network, leaving, logging in again and uploading; locking after 5 wrong passwords; recovery code; staying logged in after a reload; a new player from the first line to the end (375 x 812 for most of it). A script steered: the otter walked to each item, dialogue buttons were clicked, house pieces were placed by a simulated tap.
 
@@ -52,12 +55,12 @@ In the Claude desktop browser (Chromium) at 1180 x 820 and 375 x 812: account cr
 
 ## Size
 
-Measured from `npm run build`, version 0.2.0, cloud saves on. A separate file of 230 kB (61 kB gzip) for the cloud comes on top; it is not built while `.env` is empty:
+Measured from `npm run build`, version 0.2.0. A separate file of 230 kB (61 kB gzip) for the cloud comes on top; it is not built while `.env` is empty:
 
 | File | Size | Gzip |
 |---|---|---|
-| JavaScript (mostly Phaser) | 1,536 kB | 450 kB |
-| CSS | 26.0 kB | 7.1 kB |
+| JavaScript (mostly Phaser) | 1,721 kB | 524 kB |
+| CSS | 34.6 kB | 9.1 kB |
 | HTML | 0.8 kB | 0.6 kB |
 
 Measured on a MacBook with M1 and 8 GB, in the Claude desktop browser: the pictures of the first two stories use about 118 MB of memory; drawing them all again while the game ran took 0.51 s (the first start was only measured for the earlier 83: about 0.4 s). At 1024 x 768 with double pixel density the first map runs at about 59 frames per second and the magic garden and the flying lesson at about 59 to 60; at 1100 x 800 the garden in the evening and the night walk reach 60. The 22 pictures of Number Island are only drawn when they are shown. Next: measure on the child's own tablet.

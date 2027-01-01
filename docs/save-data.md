@@ -64,7 +64,7 @@ Source: [src/core/accounts.ts](../src/core/accounts.ts), [src/core/progress.ts](
 }
 ```
 
-`save` holds one part per story, so playing one never changes another. `pigs` is The Three Little Pigs, `magic` is The Cloud School, `math` is [Number Island](number-island.md). Each part has its own version.
+`save` holds one part per story, so playing one never changes another. `pigs` is The Three Little Pigs, `magic` is The Cloud School, `math` is [Number Island](number-island.md), `train` is [The Number Express](number-express.md). Each part has its own version.
 
 | Field of `pigs` | Meaning |
 |---|---|
@@ -101,19 +101,31 @@ Source: [src/core/accounts.ts](../src/core/accounts.ts), [src/core/progress.ts](
 | `chosen` | How often the age was chosen; when two devices are merged, the higher count decides |
 | `stickers` | `shell`, `shape`, `pond`, `hill`, `riddle`, `light`, `stars` |
 
+| Field of `train` | Meaning |
+|---|---|
+| `round` | How often the story was started again |
+| `met` | The storybook at the start was read |
+| `done` | Stops finished in this round: grade (0 to 5) * 6 + lesson (0 to 4, or 5 for the mixed test) |
+| `ended` | Fuzzy has understood, and the fog is gone |
+| `stars` | Best result of each of the 36 stops, 0 to 3 |
+| `grade` | The station on the screen, 0 to 5; `null` until chosen |
+| `chosen` | How often the station was chosen; when two devices are merged, the higher count decides |
+| `stickers` | `apple`, `pinecone`, `bricks`, `snow`, `windmill`, `telescope`, `rainbow`, `stars` |
+
 `cloud` is `null` or `{"id", "pending"}`; `pending` means this device has progress that is not in the cloud yet.
 
 Data is checked on every read: unknown ids are dropped, numbers are limited to valid ranges, and a broken save becomes a new one.
 
 ## Save codes
 
-`ST1.` followed by Base64 of the JSON `{name, avatar, save}`. With everything found in all three stories the code is about 1,660 characters. Codes made before the second or third story still work. Importing accepts up to 10,000 characters and always adds a new account; if the name is taken it gets a number (`小米2`). A code is a copy: the two devices do not stay in sync.
+`ST1.` followed by Base64 of the JSON `{name, avatar, save}`. With everything found in all four stories the code is about 2,130 characters. Codes made before the second, third or fourth story still work. Importing accepts up to 10,000 characters and always adds a new account; if the name is taken it gets a number (`小米2`). A code is a copy: the two devices do not stay in sync.
 
 ## Changing the format
 
 | `save.version` | Conversion |
 |---|---|
 | 1 to 3 | The whole save becomes the `pigs` part (then see below); `magic` and `math` start new |
+| 4 without `train` | `train` starts new, in the same way |
 | 4 without `math` | `math` starts new; the version stays 4, because no existing part changed |
 
 | `pigs.version` | Conversion |
