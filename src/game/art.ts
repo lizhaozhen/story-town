@@ -1,5 +1,5 @@
 /**
- * All pictures in the game by name, drawn as original SVG in the pictures/ folder and in magic/. To use your own
+ * All pictures in the game by name, drawn as original SVG in the pictures/ folder and next to each story. To use your own
  * drawing, replace one entry with `art(width, height, inner width, inner height, svg)`.
  */
 import type { Material } from '../core/story';
@@ -10,6 +10,9 @@ import { INGREDIENTS } from '../magic/potion';
 import { SIGN_NAMES } from '../magic/signs';
 import { MAGIC_WORLD } from '../magic/story';
 import * as I from '../math/pictures';
+import * as R from '../red/people';
+import * as F from '../red/pictures';
+import { RED_WORLD } from '../red/story';
 import * as T from '../train/pictures';
 import * as C from './pictures/characters';
 import * as H from './pictures/houses';
@@ -114,6 +117,25 @@ for (const [key, draw] of Object.entries({ bunny: T.bunny, squirrel: T.squirrel,
 page('fuzzy', 130, 95, 260, 190, () => T.fuzzy(false)); page('fuzzy-happy', 130, 95, 260, 190, () => T.fuzzy(true)); page('toot', 160, 115, 320, 230, T.toot);
 page('lamp', 45, 105, 90, 210, () => T.lamp(false)); page('lamp-on', 45, 105, 90, 210, () => T.lamp(true));
 [0, 1, 2, 3, 4, 5].forEach((g) => page(`station-${g}`, 1180, 760, 1180, 760, () => T.station(g))); page('station-foggy', 1180, 760, 1180, 760, () => T.station(0, 'fog')); page('station-rainbow', 1180, 760, 1180, 760, () => T.station(0, 'rainbow'));
+
+// Little Red Riding Hood.
+const hood = (key: string, face: R.RedFace) => character(key, 100, 137.5, 240, 330, (p) => R.red(face, p), face === 'calm');
+hood('red', 'calm');
+for (const face of ['wave', 'wow', 'think'] as const) page(`red-${face}`, 100, 137.5, 240, 330, () => R.red(face));
+for (const [name, blink] of [['', false], ['-blink', true]] as const) {
+  ART[`mama${name}`] = art(109, 150, 240, 330, () => R.woman('mama', blink)); ART[`grandma${name}`] = art(106, 146, 240, 330, () => R.woman('grandma', blink));
+  ART[`badger${name}`] = art(134, 160, 260, 310, () => R.badger(blink));
+}
+character('ash', 138, 180, 330, 430, (p) => R.ash('happy', p)); character('ash-sly', 138, 180, 330, 430, (p) => R.ash('sly', p)); page('ash-sorry', 138, 180, 330, 430, () => R.ash('sorry'));
+Object.assign(ART, {
+  cottage: art(360, 340, 360, 340, () => F.cottage('home')), 'cottage-oak': art(360, 340, 360, 340, () => F.cottage('grandma')), mailbox: art(62, 90, 90, 130, F.mailbox),
+  bellflower: art(42, 56, 48, 64, F.bellflower), strawberry: art(44, 44, 80, 80, F.strawberry), ford: art(170, 80, 170, 80, F.ford), bridge: art(200, 130, 200, 130, F.bridge), picnic: art(300, 170, 300, 170, F.picnic),
+  'forest-ground': art(RED_WORLD.width, RED_WORLD.height, RED_WORLD.width, RED_WORLD.height, F.forestGround, GROUND_SCALE),
+});
+[0, 1, 2].forEach((i) => { ART[`mushroom-${i}`] = art(144, 135, 160, 150, () => F.mushroomHouse(i)); });
+page('bed', 520, 430, 520, 430, R.bed); page('forest', 1180, 760, 1180, 760, F.forest); page('bedroom', 1180, 760, 1180, 760, F.bedroom);
+page('bouquet', 100, 100, 100, 100, F.bouquet); page('ladybird', 80, 80, 80, 80, F.ladybird); page('hop-stone', 100, 70, 100, 70, F.hopStone);
+for (const [key, draw] of Object.entries(F.THINGS)) page(key, 100, 100, 100, 100, draw);
 
 const urls = new Map<string, string>();
 export function artUrl(key: string): string {

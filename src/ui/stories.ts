@@ -6,6 +6,7 @@ import * as S from '../core/story';
 import * as M from '../magic/story';
 import * as I from '../math/story';
 import { FRIENDS } from '../math/tale';
+import * as R from '../red/story';
 import * as T from '../train/story';
 import { FRIENDS as HOSTS } from '../train/tale';
 import { h } from './dom';
@@ -126,11 +127,35 @@ export const STORIES: { [K in GameId]: StoryInfo<Progress[K]> } = {
     again: () => t('雾又回来了，六盏信号灯要重新点亮。贴纸和星星会留着。', 'The fog is back, and all six lamps must be lit again. Stickers and stars stay.'),
     help: () => t('看看接下来学什么', 'Show what comes next'),
   },
+  red: {
+    title: () => t('小红帽', 'Little Red Riding Hood'),
+    about: () => t('记住暗号，穿过森林去看外婆', 'Remember the password and visit Grandma through the forest'),
+    cover: { back: 'forest', art: ['grandma', 'red-wave', 'ash'] },
+    objective: R.redObjective,
+    icon: (s) => ['mama', 'cottage-oak', R.enoughFlowers(s) ? 'badger' : 'bellflower', 'frog', 'cottage-oak', 'grandma'][s.chapter] ?? (R.postDone(s) ? 'strawberry' : R.hasBag(s) ? 'letter' : 'hedgehog'),
+    candy: 'strawberry',
+    candies: (s) => ({ have: s.berries.length, total: R.BERRY_TOTAL }),
+    stickers: () => [
+      { id: 'basket', art: 'basketful', name: t('小帮手', 'Little helper'), how: t('帮妈妈装篮子', 'Help Mum pack the basket') },
+      { id: 'clever', art: 'red', name: t('聪明的回答', 'Clever answer'), how: t('不告诉陌生人秘密', 'Keep your secrets from a stranger') },
+      { id: 'flower', art: 'bouquet', name: t('风铃花束', 'Bellflowers'), how: t('给外婆采 5 朵花', 'Pick 5 flowers for Grandma') },
+      { id: 'frog', art: 'frog', name: t('跳石头', 'Stone jumper'), how: t('和青蛙过小溪', 'Cross the stream with the frog') },
+      { id: 'whistle', art: 'whistle', name: t('求助的哨子', 'Call for help'), how: t('找到真正的外婆', 'Find the real Grandma') },
+      { id: 'friend', art: 'ash', name: t('新朋友灰灰', 'Ash, a new friend'), how: t('听完整个故事', 'Finish the story') },
+      { id: 'post', art: 'letter', name: t('小小邮差', 'Little postman'), how: t('送出 3 封信', 'Deliver 3 letters') },
+      { id: 'berry', art: 'strawberry', name: t('草莓大王', 'Strawberry Champion'), how: t('找到 12 颗草莓', 'Find 12 strawberries') },
+    ],
+    earned: (s) => s.stickers,
+    replay: R.replayRed,
+    again: () => t('从装篮子重新开始。贴纸和草莓会留着。', 'You start with the basket again. Stickers and strawberries stay.'),
+    help: () => t('叫小鸟来带路', 'Call the bird to show the way'),
+  },
 };
-export const STORY_IDS = Object.keys(STORIES) as GameId[];
+/** In the order of the chooser: the walks first, then the math. */
+export const STORY_IDS: GameId[] = ['pigs', 'red', 'magic', 'math', 'train'];
 
-export const STICKER_TOTAL = S.STICKERS.length + M.MAGIC_STICKERS.length + I.MATH_STICKERS.length + T.TRAIN_STICKERS.length;
-export const stickerCount = (p: Progress) => p.pigs.stickers.length + p.magic.stickers.length + p.math.stickers.length + p.train.stickers.length;
+export const STICKER_TOTAL = S.STICKERS.length + M.MAGIC_STICKERS.length + I.MATH_STICKERS.length + T.TRAIN_STICKERS.length + R.RED_STICKERS.length;
+export const stickerCount = (p: Progress) => p.pigs.stickers.length + p.magic.stickers.length + p.math.stickers.length + p.train.stickers.length + p.red.stickers.length;
 
 /** Which story today? */
 export function showStories(account: Account, progress: Progress, actions: { play: (id: GameId) => void; leave: () => void }): void {

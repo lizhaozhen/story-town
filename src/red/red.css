@@ -1,0 +1,21 @@
+.pot.basket { width: 150px; margin: 14px auto 6px; } .say + .choices { margin-top: 12px; }
+:is(.packing, .talkative, .brook, .in-bed, .guests) ~ .hint-text { margin-top: 10px; font-size: 18px; min-height: 2.6em; }
+.card .book-scene.low { height: clamp(120px, 26vh, 210px); margin-bottom: 10px; } .book-scene.low > :not(.book-back) { max-height: 84%; }
+.choice.words { width: min(260px, 100%); padding: 14px 12px; font-size: 19px; text-align: center; }
+.brook { position: relative; height: clamp(190px, 38vh, 300px); overflow: hidden; border-radius: 18px; background: linear-gradient(#8fc263, #6fa64b 14%, #d8b981 15%, #58b1cd 20%, #9adbe6 50%, #58b1cd 80%, #d8b981 85%, #6fa64b 86%); }
+.hop, .hopper { position: absolute; transform: translate(-50%, -50%); } .hop { width: 21%; padding: 0; border: 0; background: none; border-radius: 50%; } .hop img { display: block; width: 100%; } .hop:disabled { opacity: 1; }
+.hop.on img { filter: brightness(1.15) drop-shadow(0 0 9px #ffe27a) drop-shadow(0 0 5px #ffb938); } .hop .number { position: absolute; left: 0; right: 0; bottom: 6%; font-weight: 700; font-size: 18px; color: #7a2f10; -webkit-text-stroke: 4px #fff6e2; paint-order: stroke fill; }
+.hop-0, .at-0 { left: 13%; --y: 58%; } .hop-1, .at-1 { left: 32%; --y: 38%; } .hop-2, .at-2 { left: 51%; --y: 66%; } .hop-3, .at-3 { left: 70%; --y: 38%; } .hop-4, .at-4 { left: 88%; --y: 62%; }
+.hop { top: var(--y); } .hopper { width: 13%; top: calc(var(--y) - 13%); transition: left .28s ease-out, top .28s ease-out; pointer-events: none; } .hopper.waiting { left: 6%; --y: 24%; }
+.in-bed { position: relative; width: min(440px, 78vw, 62vh); margin: 0 auto 10px; } .in-bed img { display: block; width: 100%; }
+.spot { position: absolute; padding: 0; border: 4px dashed #ffd968; border-radius: 50%; background: #fff6b02e; transform: translate(-50%, -50%); animation: beat .8s ease-in-out infinite alternate; } .spot.seen { border: 4px solid #7dbb52; background: none; animation: none; } .spot:disabled { opacity: .85; }
+.spot { animation-name: look; } @keyframes look { to { box-shadow: 0 0 0 7px #ffd96866; } }
+.spot-ears { left: 30.5%; top: 16%; width: 17%; height: 21%; } .spot-eyes { left: 50%; top: 40%; width: 31%; height: 16%; border-radius: 40%; } .spot-paws { left: 78%; top: 68%; width: 18%; height: 17%; } .spot-mouth { left: 50.500%; top: 57.500%; width: 22%; height: 13%; border-radius: 40%; }
+.whistle { position: relative; display: block; width: 170px; height: 170px; margin: 6px auto 12px; padding: 20px; border: 4px solid var(--line); border-radius: 50%; background: #fff; } .whistle:disabled { opacity: 1; } .whistle img { width: 100%; }
+.whistle i { position: absolute; inset: -4px; border: 6px solid #f0962e; border-radius: 50%; animation: ring .8s ease-out forwards; } @keyframes ring { to { transform: scale(1.7); opacity: 0; } }
+.jar { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; min-height: 46px; margin-bottom: 10px; } .jar img { width: 38px; }
+.guests { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .guests .choice.small { width: auto; padding: 8px 2px; font-size: clamp(13px, 3.4vw, 17px); align-content: end; }
+.dish { position: relative; display: block; width: min(100%, 110px); } .choice.small .dish > img { display: block; width: 100%; height: auto; margin-top: -24%; } .on-plate { position: absolute; left: 50%; top: 34%; transform: translate(-50%, -50%); display: flex; flex-wrap: wrap; justify-content: center; width: 78%; } .choice.small .on-plate img { width: 34%; height: auto; margin: -3px 0 0 -2px; }
+@media (max-width: 560px) { .pot.basket { width: 96px; } .packing { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .packing .choice.small { width: auto; } .guests { grid-template-columns: repeat(2, 1fr); } .guests .choice.small { padding: 6px 2px; } .guests .choice.small > img { height: 40px; } .guests .dish { width: 84px; } .jar img { width: 30px; } .jar { min-height: 36px; margin-bottom: 4px; } }
+@media (prefers-reduced-motion: reduce) { .spot { animation: none; } .whistle i { animation: none; } .hopper { transition: none; } }
+@media (max-height: 480px) { .brook { height: 130px; } .in-bed { width: min(300px, 52vh); } .pot.basket { width: 90px; } .whistle { width: 120px; height: 120px; padding: 14px; } }

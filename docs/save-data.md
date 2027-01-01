@@ -64,7 +64,7 @@ Source: [src/core/accounts.ts](../src/core/accounts.ts), [src/core/progress.ts](
 }
 ```
 
-`save` holds one part per story, so playing one never changes another. `pigs` is The Three Little Pigs, `magic` is The Cloud School, `math` is [Number Island](number-island.md), `train` is [The Number Express](number-express.md). Each part has its own version.
+`save` holds one part per story, so playing one never changes another. `pigs` is The Three Little Pigs, `magic` is The Cloud School, `math` is [Number Island](number-island.md), `train` is [The Number Express](number-express.md), `red` is [Little Red Riding Hood](red-hood.md). Each part has its own version.
 
 | Field of `pigs` | Meaning |
 |---|---|
@@ -112,19 +112,31 @@ Source: [src/core/accounts.ts](../src/core/accounts.ts), [src/core/progress.ts](
 | `chosen` | How often the station was chosen; when two devices are merged, the higher count decides |
 | `stickers` | `apple`, `pinecone`, `bricks`, `snow`, `windmill`, `telescope`, `rainbow`, `stars` |
 
+| Field of `red` | Meaning |
+|---|---|
+| `round` | How often the story was started again |
+| `chapter` | 0: the basket. 1: the stranger. 2: flowers. 3: the stream. 4: Grandma's house. 5: making up. 6: finished |
+| `flowers` | Bellflowers picked in chapter 2, `bell-0..6`; empty again once they are tied |
+| `ending` | `null` until the end of chapter 5, then `bridge` or `picnic` |
+| `letters` | In this round: `bag` (letters taken), `post-0..2` (delivered), `home` (the postman knows) |
+| `berries` | `berry-0` to `berry-19` |
+| `stickers` | `basket`, `clever`, `flower`, `frog`, `whistle`, `friend`, `post`, `berry` |
+| `x`, `y` | Position on the 2300 x 1250 map |
+
 `cloud` is `null` or `{"id", "pending"}`; `pending` means this device has progress that is not in the cloud yet.
 
 Data is checked on every read: unknown ids are dropped, numbers are limited to valid ranges, and a broken save becomes a new one.
 
 ## Save codes
 
-`ST1.` followed by Base64 of the JSON `{name, avatar, save}`. With everything found in all four stories the code is about 2,130 characters. Codes made before the second, third or fourth story still work. Importing accepts up to 10,000 characters and always adds a new account; if the name is taken it gets a number (`小米2`). A code is a copy: the two devices do not stay in sync.
+`ST1.` followed by Base64 of the JSON `{name, avatar, save}`. With everything found in all five stories the code is about 2,720 characters. Codes made before the second to fifth story still work. Importing accepts up to 10,000 characters and always adds a new account; if the name is taken it gets a number (`小米2`). A code is a copy: the two devices do not stay in sync.
 
 ## Changing the format
 
 | `save.version` | Conversion |
 |---|---|
 | 1 to 3 | The whole save becomes the `pigs` part (then see below); `magic` and `math` start new |
+| 4 without `red` | `red` starts new; nothing else changes |
 | 4 without `train` | `train` starts new, in the same way |
 | 4 without `math` | `math` starts new; the version stays 4, because no existing part changed |
 

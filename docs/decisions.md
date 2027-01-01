@@ -22,6 +22,7 @@ English | [中文](decisions.zh-CN.md)
 | Number Island as an HTML page, without Phaser | A third map to walk on | Questions are buttons, text and pictures: focus, screen readers and small screens work without extra code, and it opens without waiting for the maps' pictures |
 | Questions made by chance from rules | A fixed list | Levels can be repeated without learning answers by heart; tests check the rules on thousands of questions |
 | The Number Express as a fourth story | More islands for older children | Number Island is thinking by doing; school math needs an explanation first, and its own order by grade |
+| Little Red Riding Hood without anybody being eaten; the danger is a stranger with questions | The old ending with the hunter | A password, saying no and getting help are useful to a child, and the wolf fits the rest of the town |
 | All lessons of all grades open from the start; only the mixed test waits for its 5 lessons | One lesson opens the next | A child can look up just what school is teaching now, or fill a gap from an earlier grade |
 | After two mistakes the answer is worked out, and a similar question comes at the end | Trying until it is right | Guessing teaches little; the second chance shows whether the explanation helped |
 | The parent or child chooses the age | Adapting to mistakes | Simple and predictable; adapting can follow when it is known what is too hard |
@@ -37,7 +38,7 @@ English | [中文](decisions.zh-CN.md)
 | A separate voice per character | Sample lines first, then all lines |
 | Recorded voices (parent or child) | Play an audio file per line, with browser speech as backup |
 | Background music | Original music with its own switch |
-| More stories: Little Red Riding Hood, an original river-crossing story | Reuse accounts, dialogue and `WalkScene`; see [adding a story](architecture.md#from-the-title-screen-to-a-story) |
+| More stories: an original river-crossing story | Reuse accounts, dialogue and `WalkScene`; see [adding a story](architecture.md#from-the-title-screen-to-a-story) |
 | Number Island: a page for parents (which kinds are hard), adapting to mistakes | Save right and wrong answers per kind |
 | The Number Express: more lessons per grade (clocks, decimals divided, positive and negative numbers, statistics...) | Add a lesson to its grade; the numbering of stops in the save has to grow with it |
 | Playing offline | Add a service worker |

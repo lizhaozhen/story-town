@@ -5,7 +5,7 @@ English | [中文](architecture.zh-CN.md)
 ```mermaid
 flowchart LR
   UI[HTML interface src/ui] --> Main[src/main.ts]
-  Main --> Game[Phaser scenes src/game, src/magic]
+  Main --> Game[Phaser scenes src/game, src/magic, src/red]
   Main --> Page[Pages: Number Island src/math, The Number Express src/train]
   Page --> UI
   Page --> Session
@@ -90,6 +90,12 @@ Everything runs in the browser. Without cloud saves there are no network calls a
 | [src/train/play.ts](../src/train/play.ts) | One stop on the screen: blackboard, questions, number pad |
 | [src/train/TrainMap.ts](../src/train/TrainMap.ts) | Carriages, stations, results, story scenes |
 | [src/train/tale.ts](../src/train/tale.ts), [pictures.ts](../src/train/pictures.ts), [train.css](../src/train/train.css) | Story text, SVG drawings, styles |
+| [src/red/story.ts](../src/red/story.ts) | Little Red Riding Hood: rules, save type, repair, merging |
+| [src/red/puzzles.ts](../src/red/puzzles.ts) | The jumping and sharing games as rules; no page or Phaser code |
+| [src/red/layout.ts](../src/red/layout.ts) | Positions in the forest, and the way over the stones and around obstacles |
+| [src/red/RedScene.ts](../src/red/RedScene.ts) | Forest map and story scenes |
+| [src/red/games.ts](../src/red/games.ts) | Small games: basket, wise answers, stones, looking closely, whistle, password, biscuits |
+| [src/red/people.ts](../src/red/people.ts), [pictures.ts](../src/red/pictures.ts), [red.css](../src/red/red.css) | SVG drawings, styles |
 | [src/ui/ui.ts](../src/ui/ui.ts) | HTML interface: task bar, dialogue, menus |
 | [src/ui/stories.ts](../src/ui/stories.ts) | `STORIES`: title, cover, task, candies and stickers of each story; the chooser page |
 | [src/ui/games.ts](../src/ui/games.ts) | Picture-book pages and the small games: brick patterns, windows, soup |
@@ -107,6 +113,8 @@ flowchart LR
   T[Title: players] --> P[play: session and sync] --> C[choose: showStories]
   C -->|pigs| W[WorldScene]
   C -->|magic| M[MagicScene]
+  C -->|red| H[RedScene]
+  H -->|menu: another story| C
   C -->|math| I[IslandMap]
   C -->|train| E[TrainMap]
   E -->|a stop| B[playStop]

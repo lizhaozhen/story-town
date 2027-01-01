@@ -5,7 +5,7 @@
 ```mermaid
 flowchart LR
   UI[HTML 界面 src/ui] --> Main[src/main.ts]
-  Main --> Game[Phaser 场景 src/game、src/magic]
+  Main --> Game[Phaser 场景 src/game、src/magic、src/red]
   Main --> Page[普通网页：数字岛 src/math，数学列车 src/train]
   Page --> UI
   Page --> Session
@@ -90,6 +90,12 @@ flowchart LR
 | [src/train/play.ts](../src/train/play.ts) | 屏幕上的一课：黑板、题目、数字键盘 |
 | [src/train/TrainMap.ts](../src/train/TrainMap.ts) | 车厢、车站、成绩、剧情 |
 | [src/train/tale.ts](../src/train/tale.ts)、[pictures.ts](../src/train/pictures.ts)、[train.css](../src/train/train.css) | 故事文字、SVG 画面、样式 |
+| [src/red/story.ts](../src/red/story.ts) | 小红帽：规则、存档类型、修复、合并 |
+| [src/red/puzzles.ts](../src/red/puzzles.ts) | 跳石头和分饼干的规则；不含网页和 Phaser 代码 |
+| [src/red/layout.ts](../src/red/layout.ts) | 森林里的位置，以及过石头、绕开障碍的路线 |
+| [src/red/RedScene.ts](../src/red/RedScene.ts) | 森林地图和故事场景 |
+| [src/red/games.ts](../src/red/games.ts) | 小游戏：装篮子、聪明的回答、跳石头、仔细看、哨子、暗号、分饼干 |
+| [src/red/people.ts](../src/red/people.ts), [pictures.ts](../src/red/pictures.ts), [red.css](../src/red/red.css) | SVG 画面、样式 |
 | [src/ui/ui.ts](../src/ui/ui.ts) | HTML 界面：任务栏、对话、菜单 |
 | [src/ui/stories.ts](../src/ui/stories.ts) | `STORIES`：每个故事的名字、封面、任务、糖果和贴纸；选故事的页面 |
 | [src/ui/games.ts](../src/ui/games.ts) | 绘本页面和小游戏：砖头图案、关门窗、煮汤 |
@@ -107,6 +113,8 @@ flowchart LR
   T[标题页：玩家] --> P[play：会话和同步] --> C[choose：showStories]
   C -->|pigs| W[WorldScene]
   C -->|magic| M[MagicScene]
+  C -->|red| H[RedScene]
+  H -->|菜单：换一个故事| C
   C -->|math| I[IslandMap]
   C -->|train| E[TrainMap]
   E -->|一课| B[playStop]

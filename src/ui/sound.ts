@@ -64,6 +64,8 @@ export const sfx = {
   /** One step of a small tune, 0 to 4. */
   sing: (i: number) => { const n = [523, 587, 659, 784, 880][i % 5]; tone(n, 0, 0.5, 'triangle', 0.13); tone(n / 2, 0, 0.6, 'sine', 0.08); },
   tune: () => [523, 659, 784, 659, 880, 784, 1047].forEach((n, i) => tone(n, i * 0.24, 0.4, 'triangle', 0.1)),
+  whistle: () => { tone(1900, 0, 0.55, 'sine', 0.12); tone(1960, 0.02, 0.5, 'triangle', 0.06); },
+  knock: () => [0, 0.22, 0.44].forEach((at) => tone(150, at, 0.09, 'square', 0.09)),
   gust: () => wind(0.6, 0.12),
   blow: () => wind(1.1, 0.25),
 };

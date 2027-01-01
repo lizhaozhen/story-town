@@ -2,7 +2,7 @@ English | [中文](testing.zh-CN.md)
 
 # Testing and performance
 
-`npm test` runs 120 tests in 12 files, without a browser.
+`npm test` runs 136 tests in 13 files, without a browser.
 
 | File | Covers |
 |---|---|
@@ -13,6 +13,7 @@ English | [中文](testing.zh-CN.md)
 | [tests/math.test.ts](../tests/math.test.ts) | Number Island: 400 questions of each of the 20 kinds and 3 ages (one right answer, no equal options, solvable), known pictures, English without Chinese, all levels; stars, stickers, replay, broken saves, merging (500 random triples in any order) |
 | [tests/hard.test.ts](../tests/hard.test.ts) | The hard questions of Number Island, tiers 3 to 5 of all 20 kinds: every answer worked out again in another way from the text of the question, whole numbers, both languages |
 | [tests/train.test.ts](../tests/train.test.ts) | The Number Express: 250 questions of each of the 30 lessons and 3 tiers; every equation in the explanations is worked out again, and the word problems of 35 kinds are solved again from the numbers in their text; drawings, both languages, no repeated question; stars, stickers, replay, broken saves, merging (500 random triples in any order) |
+| [tests/red.test.ts](../tests/red.test.ts) | Little Red Riding Hood: whole story, steps out of order, repeats, letters, strawberries, replay, broken saves, merging (500 random pairs); the jumping and sharing games; positions, nobody hidden by a tree, and a simulated walk from every place to every other |
 | [tests/sync.test.ts](../tests/sync.test.ts) | Upload timing, two devices at once, no network, newer game version |
 | [tests/cloud.test.ts](../tests/cloud.test.ts) | Create, log in, lock, recover, remove; a second player cannot read or change the first; weak passwords; secret keys |
 | [tests/i18n.test.ts](../tests/i18n.test.ts) | Every Chinese text in the code has an English one; switching; English password suggestions |
@@ -22,6 +23,8 @@ English | [中文](testing.zh-CN.md)
 Tests create their own data; there is no seed script. [tests/fake-supabase.ts](../tests/fake-supabase.ts) runs the real database script in real Postgres (PGlite) and the real Edge Function code, but only imitates Supabase Auth and its gateway.
 
 ## Checked in version 0.2.0
+
+Little Red Riding Hood, 2027-01-01, in headless Chromium without the cloud: a script played with real clicks or taps and chose its answers from the screen. In Chinese at 1180 x 820 the first three chapters as a new player, at 768 x 1024 the stream and Grandma's house; in English at 375 x 667 the last chapter, all letters and all 20 strawberries; also parts at 667 x 375. In every game one wrong answer came first. Both endings, going on after a reload, the other ending afterwards, starting again, an old player without this story, and opening all five stories in the production build. No errors, and no Chinese on the English screen. The first runs found a tree that hid the start, trees and the woodpile blocking a tap, and panels too high for a phone; all are fixed. Not tried on a real device; the voice was not listened to.
 
 The Number Express, 2027-01-01, in headless Chromium with the development server and no cloud: a script played a new player through all 36 stops to the rainbow in Chinese at 1180 x 820, and 15 stops in English at 375 x 812. It answered with the results of the question maker, with two wrong answers on purpose in some places. No errors and nothing wider than the screen. A second script checked going on after a reload, the choice between story, lesson and questions when a lesson is repeated, playing again, switching the language, and going to Number Island and back. Before the release, the production build with touch in the sizes of an iPhone 13 and an iPad Mini: an older save without `train` was imported, a lesson finished and reloaded, and the other three stories opened; the station fits 8 screen sizes from 375 x 667 to 1180 x 820. Not checked: a real phone or tablet, the sound of the voice, and children playing it.
 
@@ -59,8 +62,8 @@ Measured from `npm run build`, version 0.2.0. A separate file of 230 kB (61 kB g
 
 | File | Size | Gzip |
 |---|---|---|
-| JavaScript (mostly Phaser) | 1,721 kB | 524 kB |
-| CSS | 34.6 kB | 9.1 kB |
-| HTML | 0.8 kB | 0.6 kB |
+| JavaScript (mostly Phaser) | 1,794 kB | 551 kB |
+| CSS | 38.3 kB | 10.0 kB |
+| HTML | 0.9 kB | 0.6 kB |
 
 Measured on a MacBook with M1 and 8 GB, in the Claude desktop browser: the pictures of the first two stories use about 118 MB of memory; drawing them all again while the game ran took 0.51 s (the first start was only measured for the earlier 83: about 0.4 s). At 1024 x 768 with double pixel density the first map runs at about 59 frames per second and the magic garden and the flying lesson at about 59 to 60; at 1100 x 800 the garden in the evening and the night walk reach 60. The 22 pictures of Number Island are only drawn when they are shown. Next: measure on the child's own tablet.

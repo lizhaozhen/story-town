@@ -167,6 +167,9 @@ export abstract class WalkScene<T extends Spot> extends Phaser.Scene {
     if (Math.hypot(at.x - s.x, at.y - s.y) > 4) void this.session.set({ ...s, ...at });
   }
 
+  /** The next point on the way to a place; a straight line, if the map knows nothing better. */
+  protected route(to: Spot): Spot { return to; }
+
   private move(time: number, delta: number) {
     const k = this.keys;
     const v = new Phaser.Math.Vector2(
@@ -183,8 +186,9 @@ export abstract class WalkScene<T extends Spot> extends Phaser.Scene {
         this.goal = { x: p.x, y: p.y };
       }
       if (this.goal) {
-        v.set(this.goal.x - this.player.x, this.goal.y - this.player.y);
-        if (v.length() < 8) { v.set(0, 0); this.goal = null; }
+        const to = this.route(this.goal);
+        v.set(to.x - this.player.x, to.y - this.player.y);
+        if (Math.hypot(this.goal.x - this.player.x, this.goal.y - this.player.y) < 8) { v.set(0, 0); this.goal = null; }
       }
     }
     const body = this.player.body as Phaser.Physics.Arcade.Body;

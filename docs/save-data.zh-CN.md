@@ -64,7 +64,7 @@
 }
 ```
 
-`save` 里每个故事一份，所以玩一个故事不会改动另一个。`pigs` 是三只小猪，`magic` 是云朵魔法学校，`math` 是[数字岛大冒险](number-island.zh-CN.md)，`train` 是[数学列车](number-express.zh-CN.md)。每一份有自己的版本号。
+`save` 里每个故事一份，所以玩一个故事不会改动另一个。`pigs` 是三只小猪，`magic` 是云朵魔法学校，`math` 是[数字岛大冒险](number-island.zh-CN.md)，`train` 是[数学列车](number-express.zh-CN.md)，`red` 是[小红帽](red-hood.zh-CN.md)。每一份有自己的版本号。
 
 | `pigs` 的字段 | 含义 |
 |---|---|
@@ -112,19 +112,31 @@
 | `chosen` | 选过几次车站；合并两台设备时，次数多的说了算 |
 | `stickers` | `apple`、`pinecone`、`bricks`、`snow`、`windmill`、`telescope`、`rainbow`、`stars` |
 
+| `red` 的字段 | 含义 |
+|---|---|
+| `round` | 故事重新开始过几次 |
+| `chapter` | 0：装篮子。1：陌生的狼。2：采花。3：小溪。4：外婆家。5：和好。6：结束 |
+| `flowers` | 第 2 章采到的风铃花，`bell-0..6`；扎成花束后清空 |
+| `ending` | 第 5 章结束前是 `null`，之后是 `bridge` 或 `picnic` |
+| `letters` | 这一轮里：`bag`（拿到信）、`post-0..2`（已送到）、`home`（已告诉邮差） |
+| `berries` | `berry-0` 到 `berry-19` |
+| `stickers` | `basket`、`clever`、`flower`、`frog`、`whistle`、`friend`、`post`、`berry` |
+| `x`、`y` | 在 2300 x 1250 地图上的位置 |
+
 `cloud` 是 `null` 或 `{"id", "pending"}`；`pending` 表示这台设备还有没上传的进度。
 
 每次读取都会检查数据：不认识的 id 会去掉，数字限制在有效范围内，损坏的存档会变成新存档。
 
 ## 存档码
 
-`ST1.` 加上 JSON `{name, avatar, save}` 的 Base64。四个故事的东西全部找到时，存档码约 2,130 个字符。加入第二、第三或第四个故事之前的存档码仍然可用。导入时最多接受 10,000 个字符，并且总是新增账号；重名时加数字（`小米2`）。存档码是一份复制品，两台设备之后不会同步。
+`ST1.` 加上 JSON `{name, avatar, save}` 的 Base64。五个故事的东西全部找到时，存档码约 2,720 个字符。加入第二到第五个故事之前的存档码仍然可用。导入时最多接受 10,000 个字符，并且总是新增账号；重名时加数字（`小米2`）。存档码是一份复制品，两台设备之后不会同步。
 
 ## 修改格式
 
 | `save.version` | 转换方式 |
 |---|---|
 | 1 到 3 | 整份存档成为 `pigs` 部分（再按下表转换）；`magic` 和 `math` 从头开始 |
+| 4，没有 `red` | `red` 从头开始，其他都不变 |
 | 4，没有 `train` | `train` 同样从头开始 |
 | 4，没有 `math` | `math` 从头开始；版本号仍是 4，因为现有的部分没有变 |
 

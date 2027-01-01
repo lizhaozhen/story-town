@@ -5,12 +5,12 @@ import { SHADOW, SOFT, between, blades, f, linear, pick, radial, startRandom, st
 import { HOUSE_DEFS } from './houses';
 
 const defs = (more = '') => `<defs>${SHADOW}${SOFT}${more}</defs>`;
-const BARK = linear('bark', stop(0, '#a27850') + stop(1, '#5b3b27'), 'x1="0" y1="0" x2="1" y2="0"');
-const GRASS = ['#94c763', '#4f843c', '#6fa64b', '#b9dc80'];
-type Shade = readonly [string, string, string];
-const LEAVES: Shade[] = [['#3f7340', '#5b954c', '#a5d06c'], ['#47753a', '#74a84a', '#c3dc78'], ['#35694a', '#4f8f5c', '#93c78a']];
+export const BARK = linear('bark', stop(0, '#a27850') + stop(1, '#5b3b27'), 'x1="0" y1="0" x2="1" y2="0"');
+export const GRASS = ['#94c763', '#4f843c', '#6fa64b', '#b9dc80'];
+export type Shade = readonly [string, string, string];
+export const LEAVES: Shade[] = [['#3f7340', '#5b954c', '#a5d06c'], ['#47753a', '#74a84a', '#c3dc78'], ['#35694a', '#4f8f5c', '#93c78a']];
 
-function crown(cx: number, cy: number, rx: number, ry: number, shade: Shade, k = 1): string {
+export function crown(cx: number, cy: number, rx: number, ry: number, shade: Shade, k = 1): string {
   let out = `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${shade[0]}"/>`;
   for (const [n, color, spread] of [[80, shade[0], 1.03], [150, shade[1], 0.93], [70, shade[2], 0.7]] as const) {
     let d = '';
@@ -24,7 +24,7 @@ function crown(cx: number, cy: number, rx: number, ry: number, shade: Shade, k =
   return out;
 }
 
-const treeBody = (shade: Shade) => `<path d="M85 258q10 -60 4 -130l-32 -36l8 -5l32 26l6 -40h9l0 44l26 -28l7 6l-29 40q-6 70 10 123q-22 7 -41 0z" fill="url(#bark)"/><path d="M96 248q6 -50 2 -110M107 252q0 -40 0 -70" stroke="#4e3322" stroke-width="2.4" fill="none" opacity=".6"/>
+export const treeBody = (shade: Shade) => `<path d="M85 258q10 -60 4 -130l-32 -36l8 -5l32 26l6 -40h9l0 44l26 -28l7 6l-29 40q-6 70 10 123q-22 7 -41 0z" fill="url(#bark)"/><path d="M96 248q6 -50 2 -110M107 252q0 -40 0 -70" stroke="#4e3322" stroke-width="2.4" fill="none" opacity=".6"/>
   ${crown(100, 86, 80, 74, shade)}<path d="M166 22q36 84 -62 124q-34 6 -58 -22q92 10 120 -102z" fill="#1f4030" opacity=".26" filter="url(#soft)"/>`;
 /** 200 x 270, foot at y = 258. */
 export function tree(kind: number): string {
@@ -40,7 +40,7 @@ export function bush(): string {
 }
 
 export const FLOWERS = ['#ffffff', '#f28ba6', '#f7d25c', '#b79be0'];
-const petals = (c: string) => `${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-9.5" rx="6" ry="9.5" fill="${c}" transform="rotate(${a})"/><path d="M0 -4v-9" stroke="#7a4a5a" stroke-width="1" opacity=".3" transform="rotate(${a})"/>`).join('')}<circle r="5.4" fill="#f5c542"/><circle cx="-1.4" cy="-1.6" r="1.8" fill="#fff3bf"/>`;
+export const petals = (c: string) => `${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-9.5" rx="6" ry="9.5" fill="${c}" transform="rotate(${a})"/><path d="M0 -4v-9" stroke="#7a4a5a" stroke-width="1" opacity=".3" transform="rotate(${a})"/>`).join('')}<circle r="5.4" fill="#f5c542"/><circle cx="-1.4" cy="-1.6" r="1.8" fill="#fff3bf"/>`;
 /** 48 x 60. */
 export const flower = (c: string) => `<path d="M24 56q3 -16 0 -34" stroke="#4c7a35" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M25 46q12 -2 14 -12q-12 0 -14 12zM24 50q-12 0 -15 -10q12 -1 15 10z" fill="#6fa64b"/><g transform="translate(24 20)">${petals(c)}</g>`;
 

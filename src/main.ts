@@ -15,6 +15,7 @@ import { MagicScene } from './magic/MagicScene';
 import { NightScene } from './magic/NightScene';
 import { SignalScene } from './magic/SignalScene';
 import { IslandMap } from './math/IslandMap';
+import { RedScene } from './red/RedScene';
 import { TrainMap } from './train/TrainMap';
 import { showAccounts } from './ui/accounts';
 import { Hud, button, fatal, modal, root } from './ui/ui';
@@ -42,7 +43,7 @@ let sync: CloudSync | null = null;
 /** Shows the state of the cloud while a story is open. */
 let showCloud: ((s: SyncStatus) => void) | null = null;
 /** The first scene of a story is the map. */
-const SCENES: Record<Exclude<GameId, keyof typeof PAGES>, { map: string; all: (new () => Phaser.Scene)[] }> = { pigs: { map: 'World', all: [WorldScene, BuildScene] }, magic: { map: 'Magic', all: [MagicScene, FlyScene, NightScene, SignalScene] } };
+const SCENES: Record<Exclude<GameId, keyof typeof PAGES>, { map: string; all: (new () => Phaser.Scene)[] }> = { pigs: { map: 'World', all: [WorldScene, BuildScene] }, magic: { map: 'Magic', all: [MagicScene, FlyScene, NightScene, SignalScene] }, red: { map: 'Red', all: [RedScene] } };
 let leaving = false;
 
 const size = () => [Math.round(window.innerWidth * dpr), Math.round(window.innerHeight * dpr)] as const;
