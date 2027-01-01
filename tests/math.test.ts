@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setLang } from '../src/core/i18n';
 import { ART } from '../src/game/art';
-import { DRAWINGS, fits, KINDS, kindsOf, makeLevel, makeQuestion, QUESTIONS_IN_MIX, QUESTIONS_PER_LEVEL, shortest, SIDES, solutions, step, timeName, type Grade, type Group, type Kind, type Pic, type Question, type Rnd } from '../src/math/questions';
+import { DRAWINGS, fits, KINDS, kindsOf, CHALLENGES, makeLevel, makeQuestion, tiersOf, shortest, SIDES, solutions, step, timeName, type Grade, type Group, type Kind, type Pic, type Question, type Rnd } from '../src/math/questions';
 import * as S from '../src/math/story';
 import { ending, found, hello, opening } from '../src/math/tale';
 
@@ -136,16 +136,30 @@ describe('questions', () => {
     expect(shortest({ ...q, rocks: [1, 4], from: 0, to: 2 })).toBeNull();
   });
 
-  it('fill every level: four of one kind, or a mix of the whole island', () => {
+  it('fill every level: five of one kind, or a mix of the whole island', () => {
     expect(new Set(Array.from({ length: S.LEVEL_TOTAL }, (_, i) => kindsOf(i)).flat()).size).toBe(KINDS.length);
     let twice = 0;
     for (const g of GRADES) for (let level = 0; level < S.LEVEL_TOTAL; level++) for (let seed = 0; seed < 20; seed++) {
       const qs = makeLevel(level, g, chance(seed));
-      expect(qs).toHaveLength(S.isLastOfIsland(level) ? QUESTIONS_IN_MIX : QUESTIONS_PER_LEVEL);
+      expect(qs).toHaveLength(S.isLastOfIsland(level) ? 6 : 5);
       if (S.isLastOfIsland(level)) expect(new Set(qs.map((q) => q.kind))).toEqual(new Set(kindsOf(level)));
       if (new Set(qs.map((q) => JSON.stringify(q))).size < qs.length) twice++;
     }
     expect(twice).toBe(0);
+  });
+});
+
+describe('levels', () => {
+  it('climb from the age of the child to the hardest questions', () => {
+    for (const g of GRADES) for (let level = 0; level < S.LEVEL_TOTAL; level++) {
+      const tiers = tiersOf(level, g);
+      expect(tiers[0]).toBe(g);
+      expect(tiers[tiers.length - 1]).toBe(5);
+      expect([...tiers].sort()).toEqual(tiers);
+      // Only hard ones are a challenge, and every hard one that a young child cannot do is free.
+      expect(tiers.slice(-CHALLENGES).every((x) => x > g + 0 && x >= 2)).toBe(true);
+      expect(tiers.slice(0, -CHALLENGES).every((x) => x <= g + 2)).toBe(true);
+    }
   });
 });
 

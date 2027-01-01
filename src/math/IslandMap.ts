@@ -95,9 +95,9 @@ export class IslandMap {
     speak(title);
     return new Promise<void>((done) => {
       const pick = (g: Grade) => { m.close(); void this.session.set(S.chooseGrade(this.session.save, g)).then(done); };
-      const about = [t('数到 5', 'Count to 5'), t('数到 10', 'Count to 10'), t('数到 20', 'Count to 20')];
+      const about = [t('从数到 5 开始', 'Starts with counting to 5'), t('从数到 10 开始', 'Starts with counting to 10'), t('从数到 20 开始', 'Starts with counting to 20')];
       const m = modal(title, h('div', { className: 'choices' }, ...ages().map((label, g) => h('button', { type: 'button', className: 'choice', ariaPressed: String(this.session.save.grade === g), onclick: () => { sfx.tap(); pick(g as Grade); } }, pic(['duckling', 'millet', 'owl'][g]), label, h('small', {}, about[g])))),
-        h('p', { className: 'note' }, t('以后随时可以换，星星不会丢。', 'You can change this at any time. Your stars stay.')));
+        h('p', { className: 'note' }, t('每一关都从这里开始，越来越难，最后几题大人也要想一想。以后随时可以换，星星不会丢。', 'Every level starts here and gets harder and harder. The last questions make grown-ups think too. You can change this at any time. Your stars stay.')));
     });
   }
 

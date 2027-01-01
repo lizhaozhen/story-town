@@ -28,10 +28,30 @@ function clock(minutes: number) {
     ${hand(minutes / 2, 38, 10, '#b9501f')}${hand((minutes % 60) * 6, 58, 6, '#2f6fae')}<circle cx="100" cy="100" r="8" fill="#4d3327"/>`, 'clock');
 }
 
+const INK = 'stroke="#2f6fae" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"';
+/** A triangle cut into `n` pieces by lines from its tip. */
+const fan = (n: number, rows: number) => image('0 0 250 170', `<path d="M125 8L244 162H6z${Array.from({ length: n - 1 }, (_, i) => `M125 8L${(6 + (238 * (i + 1)) / n).toFixed(1)} 162`).join('')}${Array.from({ length: rows - 1 }, (_, i) => { const part = (i + 1) / rows; return `M${(125 - 119 * part).toFixed(1)} ${(8 + 154 * part).toFixed(1)}h${(238 * part).toFixed(1)}`; }).join('')}" fill="#dff0fb" ${INK}/>`, 'drawing');
+/** A large triangle with `n` small ones on each side. */
+function triangles(n: number) {
+  const at = (row: number, i: number) => `${(125 - (row * 95) / n + (i * 190) / n).toFixed(1)} ${(5 + (row * 160) / n).toFixed(1)}`;
+  const lines = Array.from({ length: n }, (_, k) => `M${at(k + 1, 0)}L${at(k + 1, k + 1)}M${at(k, k)}L${at(n, k)}M${at(k, 0)}L${at(n, n - k)}`);
+  return image('0 0 250 170', `<path d="${lines.join('')}" fill="none" ${INK}/>`, 'drawing');
+}
+function board([w, height]: [number, number], rocks: number[], ends: boolean) {
+  const img = image(`-2 -2 ${w * 30 + 4} ${height * 30 + 4}`, `<path d="M0 0h${w * 30}v${height * 30}H0z" fill="#ffeebb"/>${rocks.map((r) => `<path d="M${(r % w) * 30} ${Math.floor(r / w) * 30}h30v30h-30z" fill="#8a8f9c"/>`).join('')}<path d="${Array.from({ length: w + 1 }, (_, x) => `M${x * 30} 0v${height * 30}`).join('')}${Array.from({ length: height + 1 }, (_, y) => `M0 ${y * 30}h${w * 30}`).join('')}" fill="none" ${INK}/>`, 'drawing');
+  if (!ends) return img;
+  const box = h('span', { className: 'ways' }, img), put = (name: string, x: number, y: number) => { const p = pic(name); p.style.cssText = `left:${(x / w) * 100}%;top:${(y / height) * 100}%;width:${100 / w}%;height:${100 / height}%`; box.append(p); };
+  box.style.aspectRatio = `${w} / ${height}`;
+  box.style[w > height ? 'width' : 'height'] = '100%';
+  put('millet', 0, height - 1);
+  put('shell', w - 1, 0);
+  return box;
+}
+
 /** One picture, wrapped so it can carry its number while counting. */
 export function figure(p: Pic): HTMLElement {
   if ('text' in p) return h('span', { className: 'thing number' }, p.text);
-  const img = 'shape' in p ? image('0 0 100 100', paint(p.shape, p.color)) : 'clock' in p ? clock(p.clock) : 'drawing' in p ? drawing(p.drawing) : pic(p.art, p.dark ? 'dark' : '');
+  const img = 'shape' in p ? image('0 0 100 100', paint(p.shape, p.color)) : 'clock' in p ? clock(p.clock) : 'drawing' in p ? drawing(p.drawing) : 'fan' in p ? fan(p.fan, p.rows) : 'tri' in p ? triangles(p.tri) : 'board' in p ? board(p.board, p.rocks ?? [], !!p.ends) : pic(p.art, p.dark ? 'dark' : '');
   if (p.turn) img.style.rotate = `${p.turn}deg`;
   const box = h('span', { className: 'thing' }, img);
   if (p.size) box.style.setProperty('--size', String(p.size));

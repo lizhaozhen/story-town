@@ -1,20 +1,24 @@
 /** Makes the questions of Number Island. Pure: chance comes in as `rnd`, so every question can be tested. */
 import { t } from '../core/i18n';
+import { HARD, type HardTier } from './hard';
 import { isLastOfIsland, islandOf, LEVELS_PER_ISLAND } from './story';
 
 /** 0: 3 to 4 years. 1: 5 to 6. 2: 7 to 8. */
 export type Grade = 0 | 1 | 2;
+/** How hard a question is: up to 2 as for that age, then hard.ts. */
+export type Tier = Grade | HardTier;
 export type Rnd = () => number;
 export const SHAPES = ['circle', 'triangle', 'square', 'rect', 'star', 'heart', 'pentagon', 'hexagon'] as const;
 export type Shape = (typeof SHAPES)[number];
 export const COLORS = ['red', 'yellow', 'blue', 'green'] as const;
 export type Color = (typeof COLORS)[number];
-/** `size` is a share of the full size, `turn` is in degrees, `clock` in minutes, `drawing` a place in DRAWINGS. */
-export type Pic = { size?: number; turn?: number } & ({ art: string; dark?: boolean } | { shape: Shape; color: Color } | { text: string } | { clock: number } | { drawing: number });
+/** `size` is a share of the full size, `turn` is in degrees, `clock` in minutes, `drawing` a place in DRAWINGS. `fan`: a triangle cut into that many pieces from its tip, with so many level lines; `tri`: a large triangle with that many small ones on each side; `board`: squares, `ends` with Millet and the shell. */
+export type Pic = { size?: number; turn?: number } & ({ art: string; dark?: boolean } | { shape: Shape; color: Color } | { text: string } | { clock: number } | { drawing: number } | { fan: number; rows: number } | { tri: number } | { board: [width: number, height: number]; rocks?: number[]; ends?: boolean });
 /** The last `gone` pictures are leaving. `hat`: more are hidden under a hat. */
 export interface Group { pics: Pic[]; gone?: number; hat?: boolean }
 
-interface Base { kind: Kind; ask: string; help: string }
+/** `why`: how to get to the answer, shown together with it. */
+interface Base { kind: Kind; ask: string; help: string; why?: string }
 export interface Choose extends Base {
   type: 'pick';
   /** Groups of pictures with signs such as + between them. */
@@ -31,18 +35,21 @@ export interface Choose extends Base {
   options: Pic[][];
   answer: number;
 }
+/** Type the answer on a number pad, so it cannot be guessed. */
+export interface Enter extends Base { type: 'enter'; scene: (Group | string)[]; line?: string; clues?: string[]; answer: number }
 /** Put things into the basket until there are `want`; `have` are in it already. */
 export interface Give extends Base { type: 'give'; thing: Pic; pool: number; have: number; want: number }
 /** Tap `pics` in the order given by `order`. */
-export interface Order extends Base { type: 'order'; pics: Pic[]; order: number[] }
+export interface Order extends Base { type: 'order'; pics: Pic[]; order: number[]; clues?: string[] }
 /** Tap every one in `right`. */
 export interface Find extends Base { type: 'find'; pics: Pic[]; right: number[] }
 export interface Balance extends Base { type: 'balance'; target: number; cards: number[] }
 /** Squares are numbered row by row. `plan`: all steps are chosen first, then walked. */
 export interface Walk extends Base { type: 'walk'; width: number; height: number; from: number; to: number; rocks: number[]; plan: boolean }
-/** Every row and column has each picture once; with `boxes`, every 2 x 2 box too. */
-export interface Sudoku extends Base { type: 'sudoku'; n: number; boxes: boolean; grid: (number | null)[]; solution: number[]; pics: Pic[] }
-export type Question = Choose | Give | Order | Find | Balance | Walk | Sudoku;
+/** Every row and column has each picture once; with `boxes`, every box of that width and height too. */
+export type Boxes = [width: number, height: number] | null;
+export interface Sudoku extends Base { type: 'sudoku'; n: number; boxes: Boxes; grid: (number | null)[]; solution: number[]; pics: Pic[] }
+export type Question = Choose | Enter | Give | Order | Find | Balance | Walk | Sudoku;
 
 export const KINDS = ['count', 'give', 'compare', 'order', 'find', 'shadow', 'drawing', 'pattern', 'add', 'hidden', 'takeaway', 'balance', 'size', 'position', 'weigh', 'walk', 'odd', 'sudoku', 'clues', 'clock'] as const;
 export type Kind = (typeof KINDS)[number];
@@ -52,8 +59,12 @@ export const kindsOf = (level: number): Kind[] => {
   const four = KINDS.slice(first, first + LEVELS_PER_ISLAND - 1);
   return isLastOfIsland(level) ? four : [four[level % LEVELS_PER_ISLAND]];
 };
-export const QUESTIONS_PER_LEVEL = 4;
-export const QUESTIONS_IN_MIX = 6;
+/** Every level climbs from what a child of that age can do to what hardly anybody can. One row per age. */
+const CLIMB: readonly (readonly Tier[])[] = [[0, 1, 2, 4, 5], [1, 2, 3, 4, 5], [2, 3, 4, 5, 5]];
+const CLIMB_IN_MIX: readonly (readonly Tier[])[] = [[0, 1, 2, 3, 4, 5], [1, 1, 2, 3, 4, 5], [2, 2, 3, 4, 5, 5]];
+export const tiersOf = (level: number, grade: Grade) => (isLastOfIsland(level) ? CLIMB_IN_MIX : CLIMB)[grade];
+/** So many at the end of a level are a challenge: mistakes cost no star. */
+export const CHALLENGES = 3;
 
 const kindNames = (): Record<Kind, string> => ({
   count: t('数一数', 'Count'), give: t('装篮子', 'Fill the basket'), compare: t('比多少', 'More or fewer'), order: t('排排队', 'Numbers in a row'),
@@ -66,16 +77,16 @@ export const levelName = (level: number) => (isLastOfIsland(level) ? t('光珠�
 
 // ---------- Helpers ----------
 
-const int = (r: Rnd, lo: number, hi: number) => lo + Math.floor(r() * (hi - lo + 1));
-const one = <T>(r: Rnd, all: readonly T[]): T => all[int(r, 0, all.length - 1)];
+export const int = (r: Rnd, lo: number, hi: number) => lo + Math.floor(r() * (hi - lo + 1));
+export const one = <T>(r: Rnd, all: readonly T[]): T => all[int(r, 0, all.length - 1)];
 export function shuffle<T>(r: Rnd, all: readonly T[]): T[] {
   const out = [...all];
   for (let i = out.length - 1; i > 0; i--) { const j = int(r, 0, i); [out[i], out[j]] = [out[j], out[i]]; }
   return out;
 }
-const some = <T>(r: Rnd, all: readonly T[], n: number) => shuffle(r, all).slice(0, n);
-const times = <T>(n: number, make: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => make(i));
-const num = (n: number): Pic => ({ text: String(n) });
+export const some = <T>(r: Rnd, all: readonly T[], n: number) => shuffle(r, all).slice(0, n);
+export const times = <T>(n: number, make: (i: number) => T): T[] => Array.from({ length: n }, (_, i) => make(i));
+export const num = (n: number): Pic => ({ text: String(n) });
 
 /** Numbers close to the answer, from small to large. */
 function numbers(r: Rnd, answer: number, lo: number, hi: number, n: number) {
@@ -90,7 +101,7 @@ function among(r: Rnd, right: Pic[], wrong: Pic[][]) {
 }
 
 /** With the measure word in Chinese and in the plural in English. */
-const things = () => [
+export const things = () => [
   { art: 'shell', name: t('个贝壳', 'shells') }, { art: 'star-candy', name: t('颗星星糖', 'star candies') }, { art: 'apple', name: t('个苹果', 'apples') }, { art: 'mushroom', name: t('个蘑菇', 'mushrooms') },
   { art: 'duckling', name: t('只小鸭子', 'ducklings') }, { art: 'butterfly', name: t('只蝴蝶', 'butterflies') }, { art: 'carrot', name: t('根胡萝卜', 'carrots') }, { art: 'candy', name: t('颗糖果', 'candies') },
 ];
@@ -98,7 +109,7 @@ const movers = () => [
   { art: 'duckling', name: t('只小鸭子', 'ducklings'), leave: t('游走了', 'swim away'), leaves: t('游走了', 'swims away') }, { art: 'butterfly', name: t('只蝴蝶', 'butterflies'), leave: t('飞走了', 'fly away'), leaves: t('飞走了', 'flies away') },
   { art: 'frog', name: t('只青蛙', 'frogs'), leave: t('跳走了', 'hop away'), leaves: t('跳走了', 'hops away') }, { art: 'bird', name: t('只小鸟', 'birds'), leave: t('飞走了', 'fly away'), leaves: t('飞走了', 'flies away') },
 ];
-const animals = () => [
+export const animals = () => [
   { art: 'duck', name: t('鸭子', 'the duck') }, { art: 'frog', name: t('青蛙', 'the frog') }, { art: 'hedgehog', name: t('刺猬', 'the hedgehog') }, { art: 'butterfly', name: t('蝴蝶', 'the butterfly') },
   { art: 'crab', name: t('螃蟹', 'the crab') }, { art: 'snail', name: t('蜗牛', 'the snail') }, { art: 'owl', name: t('猫头鹰', 'the owl') }, { art: 'bird', name: t('小鸟', 'the bird') },
 ];
@@ -296,13 +307,29 @@ export function step(q: Ground, at: number, way: Way): number | null {
   const to = y * q.width + x;
   return x < 0 || y < 0 || x >= q.width || y >= q.height || q.rocks.includes(to) ? null : to;
 }
-export function shortest(q: Ground & { from: number; to: number }): number | null {
-  const far = new Map([[q.from, 0]]), next = [q.from];
-  for (let at = next.shift(); at !== undefined; at = next.shift()) {
-    if (at === q.to) return far.get(at)!;
-    for (const way of Object.keys(STEPS) as Way[]) { const to = step(q, at, way); if (to !== null && !far.has(to)) { far.set(to, far.get(at)! + 1); next.push(to); } }
+/** From where each square is reached first; squares in the order they are reached. */
+function reach(q: Ground, from: number): Map<number, number> {
+  const back = new Map([[from, from]]), next = [from];
+  for (let at = next.shift(); at !== undefined; at = next.shift()) for (const way of Object.keys(STEPS) as Way[]) { const to = step(q, at, way); if (to !== null && !back.has(to)) { back.set(to, at); next.push(to); } }
+  return back;
+}
+/** The squares of a shortest way, without the first; null when there is none. */
+export function route(q: Ground & { from: number; to: number }): number[] | null {
+  const back = reach(q, q.from), all: number[] = [];
+  if (!back.has(q.to)) return null;
+  for (let at = q.to; at !== q.from; at = back.get(at)!) all.unshift(at);
+  return all;
+}
+export const shortest = (q: Ground & { from: number; to: number }): number | null => route(q)?.length ?? null;
+export const farthest = (q: Ground, from: number): number => [...reach(q, from).keys()].pop()!;
+/** How many ways lead from the bottom left to the top right, only right and up. */
+export function routes(width: number, height: number, rocks: number[]): number {
+  const ways = Array<number>(width * height).fill(0);
+  for (let y = height - 1; y >= 0; y--) for (let x = 0; x < width; x++) {
+    const at = y * width + x;
+    if (!rocks.includes(at)) ways[at] = x === 0 && y === height - 1 ? 1 : (x ? ways[at - 1] : 0) + (y < height - 1 ? ways[at + width] : 0);
   }
-  return null;
+  return ways[width - 1];
 }
 
 const FOODS = ['carrot', 'pumpkin', 'apple', 'blueberry', 'honey'];
@@ -311,19 +338,36 @@ const FLYERS = ['butterfly', 'owl', 'bird'];
 const WALKERS = ['snail', 'frog', 'hedgehog', 'crab'];
 
 /** How many ways there are to fill the grid; stops at 2. */
-export function solutions(grid: (number | null)[], n: number, boxes: boolean): number {
-  const at = grid.indexOf(null);
-  if (at < 0) return 1;
-  let found = 0;
-  for (let v = 0; v < n && found < 2; v++) if (fits(grid, n, boxes, at, v)) found += solutions(grid.map((x, i) => (i === at ? v : x)), n, boxes);
-  return Math.min(found, 2);
+export function solutions(grid: (number | null)[], n: number, boxes: Boxes): number {
+  // The numbers used so far in every row, column and box, as bits.
+  const rows = Array<number>(n).fill(0), cols = Array<number>(n).fill(0), inBox = Array<number>(n).fill(0), all = (1 << n) - 1;
+  const box = (at: number) => (boxes ? Math.floor(Math.floor(at / n) / boxes[1]) * (n / boxes[0]) + Math.floor((at % n) / boxes[0]) : 0);
+  const flip = (at: number, v: number) => { const bit = 1 << v; rows[Math.floor(at / n)] ^= bit; cols[at % n] ^= bit; if (boxes) inBox[box(at)] ^= bit; };
+  const open = grid.flatMap((v, at) => { if (v === null) return [at]; flip(at, v); return []; });
+  const fill = (): number => {
+    if (!open.length) return 1;
+    // The square with the fewest choices first.
+    let best = 0, free = 0, least = n + 1;
+    for (let i = 0; i < open.length; i++) {
+      const at = open[i], can = all & ~(rows[Math.floor(at / n)] | cols[at % n] | inBox[box(at)]);
+      let many = 0;
+      for (let x = can; x; x &= x - 1) many++;
+      if (many < least) { least = many; best = i; free = can; }
+    }
+    const [at] = open.splice(best, 1);
+    let found = 0;
+    for (let v = 0; v < n && found < 2; v++) if (free & (1 << v)) { flip(at, v); found += fill(); flip(at, v); }
+    open.splice(best, 0, at);
+    return Math.min(found, 2);
+  };
+  return fill();
 }
-export function fits(grid: (number | null)[], n: number, boxes: boolean, at: number, v: number): boolean {
-  const x = at % n, y = Math.floor(at / n);
+export function fits(grid: (number | null)[], n: number, boxes: Boxes, at: number, v: number): boolean {
+  const x = at % n, y = Math.floor(at / n), part = (a: number, b: number, size: number) => Math.floor(a / size) === Math.floor(b / size);
   return grid.every((other, i) => {
     if (i === at || other !== v) return true;
     const ox = i % n, oy = Math.floor(i / n);
-    return ox !== x && oy !== y && !(boxes && ox >> 1 === x >> 1 && oy >> 1 === y >> 1);
+    return ox !== x && oy !== y && !(boxes && part(ox, x, boxes[0]) && part(oy, y, boxes[1]));
   });
 }
 
@@ -347,7 +391,7 @@ const tree: Makes<'odd' | 'sudoku' | 'clues' | 'clock'> = {
     return { type: 'pick', kind: 'odd', ask: t('哪一个和别的不是一类？', 'Which one does not belong with the others?'), help, scene: [], ...pack(one(r, few), some(r, many, 3)) };
   },
   sudoku(r, g) {
-    const n = g === 0 ? 3 : 4, boxes = g > 0;
+    const n = g === 0 ? 3 : 4, boxes: Boxes = g > 0 ? [2, 2] : null;
     const names = some(r, times(n, (i) => i), n);
     const base = n === 3 ? [0, 1, 2, 1, 2, 0, 2, 0, 1] : [0, 1, 2, 3, 2, 3, 0, 1, 1, 0, 3, 2, 3, 2, 1, 0];
     // Swapping two rows of one box keeps every rule.
@@ -398,16 +442,16 @@ export function timeName(minutes: number, g: Grade): string {
 type Makes<K extends Kind> = Record<K, (r: Rnd, g: Grade) => Question>;
 const MAKERS: Makers = { ...beach, ...forest, ...pond, ...hill, ...tree };
 
-export const makeQuestion = (kind: Kind, grade: Grade, rnd: Rnd): Question => MAKERS[kind](rnd, grade);
+export const makeQuestion = (kind: Kind, tier: Tier, rnd: Rnd): Question => (tier < 3 ? MAKERS[kind](rnd, tier as Grade) : HARD[kind](rnd, tier as HardTier));
 
-/** All questions of one level; never the same one twice in a row, and hardly ever twice at all. */
+/** All questions of one level, from easy to very hard; never the same one twice in a row, and hardly ever twice at all. */
 export function makeLevel(level: number, grade: Grade, rnd: Rnd): Question[] {
-  const kinds = kindsOf(level);
-  const plan = kinds.length === 1 ? Array<Kind>(QUESTIONS_PER_LEVEL).fill(kinds[0]) : [...shuffle(rnd, kinds), ...some(rnd, kinds, QUESTIONS_IN_MIX - kinds.length)];
+  const kinds = kindsOf(level), tiers = tiersOf(level, grade);
+  const plan = kinds.length === 1 ? Array<Kind>(tiers.length).fill(kinds[0]) : [...shuffle(rnd, kinds), ...some(rnd, kinds, tiers.length - kinds.length)];
   const seen = new Set<string>();
-  return plan.map((kind) => {
-    let q = makeQuestion(kind, grade, rnd);
-    for (let i = 0; i < 30 && seen.has(q.ask + key(q)); i++) q = makeQuestion(kind, grade, rnd);
+  return plan.map((kind, i) => {
+    let q = makeQuestion(kind, tiers[i], rnd);
+    for (let n = 0; n < 30 && seen.has(q.ask + key(q)); n++) q = makeQuestion(kind, tiers[i], rnd);
     seen.add(q.ask + key(q));
     return q;
   });

@@ -31,7 +31,7 @@ Two environment variables in [.env](../.env), both public and read when building
 | Stars in the flying lesson, lights for the tower, how close is enough | [src/magic/flight.ts](../src/magic/flight.ts) | `FLY_STARS`, 10; `FLY_LIGHTS`, 6; `CATCH`, 74, larger is easier |
 | Finding shadows: how close, how long, when help comes | [src/magic/night.ts](../src/magic/night.ts) | `NEAR`, 100, larger is easier; `LOOK`, 600 ms; `HELP`, 9,000 ms |
 | Star candies in all, and for the sticker | [src/magic/story.ts](../src/magic/story.ts) | `STAR_TOTAL`, 20 (add places in `STARS` in [layout.ts](../src/magic/layout.ts)); `STAR_GOAL`, 12 |
-| Number Island: questions per level, stars for the sticker | [src/math/questions.ts](../src/math/questions.ts), [src/math/story.ts](../src/math/story.ts) | `QUESTIONS_PER_LEVEL`, 4; `QUESTIONS_IN_MIX`, 6; `STAR_STICKER`, 60 |
+| Number Island: how hard the questions of a level are, stars for the sticker | [src/math/questions.ts](../src/math/questions.ts), [src/math/story.ts](../src/math/story.ts) | `CLIMB` and `CLIMB_IN_MIX`, one tier per question; `CHALLENGES`, 3; `STAR_STICKER`, 60 |
 | Pictures | [src/game/art.ts](../src/game/art.ts) | Replace one entry with your own SVG; see them all at `/samples/pictures.html`, or some with `?q=pig&k=2` (name, enlargement) |
 
 ## Deploy to GitHub Pages

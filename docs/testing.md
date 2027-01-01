@@ -2,7 +2,7 @@ English | [中文](testing.zh-CN.md)
 
 # Testing and performance
 
-`npm test` runs 101 tests in 10 files, without a browser.
+`npm test` runs 108 tests in 11 files, without a browser.
 
 | File | Covers |
 |---|---|
@@ -11,6 +11,7 @@ English | [中文](testing.zh-CN.md)
 | [tests/progress.test.ts](../tests/progress.test.ts) | Old saves become the `pigs` part, broken data, newer versions, merging each story on its own |
 | [tests/magic.test.ts](../tests/magic.test.ts) | The Cloud School: whole story, steps out of order, repeats, replay, broken saves, merging; drawing every sign in both directions, in parts, badly, or dot by dot; recipes, stirring, stars and clouds; finding shadows, the signal, teacups, candy sticker; converting versions 1 and 2; positions and the way through the gate |
 | [tests/math.test.ts](../tests/math.test.ts) | Number Island: 400 questions of each of the 20 kinds and 3 ages (one right answer, no equal options, solvable), known pictures, English without Chinese, all levels; stars, stickers, replay, broken saves, merging (500 random triples in any order) |
+| [tests/hard.test.ts](../tests/hard.test.ts) | The hard questions of Number Island, tiers 3 to 5 of all 20 kinds: every answer worked out again in another way from the text of the question, whole numbers, both languages |
 | [tests/sync.test.ts](../tests/sync.test.ts) | Upload timing, two devices at once, no network, newer game version |
 | [tests/cloud.test.ts](../tests/cloud.test.ts) | Create, log in, lock, recover, remove; a second player cannot read or change the first; weak passwords; secret keys |
 | [tests/i18n.test.ts](../tests/i18n.test.ts) | Every Chinese text in the code has an English one; switching; English password suggestions |
@@ -34,6 +35,8 @@ Two stories, 2026-12-30: a new player from the storybook to all 10 star candies 
 Chapters 2 and 3 of The Cloud School, 2026-12-30, in Chinese at 1100 x 800: a version 1 player who had finished chapter 1 went on with the potion. Ingredients were added with real clicks, also wrong ones and one too many; stirring was tried with one real drag and otherwise by a script and the button. The flight was steered once with a real drag and once with the down key; the rest by a script, or not at all to test the help. Also in English at 375 x 700 both games again; bumping into clouds; turning the screen while flying; reloading between the two recipes; and playing again from the gate up to the first recipe. The Three Little Pigs: gathering the straw and opening the first house. No errors.
 
 Chapters 4 and 5 of The Cloud School, 2026-12-30: a version 2 player who had finished chapter 3 went on in Chinese at 1100 x 800, from the night to the reunion with the rainbow, then all teacups and 12 candies. In the night the light was moved with the real mouse; in the signal one choice and three friends were tapped with real clicks, one of them twice; the rest was steered by a script. After the end, in English at 375 x 700, the night walk again, half of it with simulated arrow keys, turning the screen during it, and the song with the button "Next friend". Also going on after a reload in the middle of chapter 5, both gifts, the sticker book with 8 stickers, playing again up to the storybook, and opening The Three Little Pigs. No errors.
+
+Number Island, 2027-01-01, after the hard questions were added: a script played the built game, without the cloud, from a new player to the lighthouse for ages 3-4 (1180 x 820) and 7-8 (844 x 390), opening the answer of every question. Most hard questions were also looked at at 1180 x 820, some at 390 x 844; typing, a wrong answer, showing the answer and the stars were tried with real clicks and keys. Not tried on a real device.
 
 Number Island, 2026-12-30: a new player from the storybook through all 25 levels to the ending, in Chinese for ages 5-6 at 1180 x 820. The first level was opened and its first question answered with real clicks, one of them wrong; the rest was steered by a script that tries all options. After a reload, the story again in English for ages 7-8 at 375 x 700: 110 questions, all solvable, no errors, no Chinese on screen or in the voice. That run found rows of the "how many more" question wider than a phone; fixed, and 40 of them checked again. Every level was opened 3 times for each age at 375 x 700, and nothing else was too wide. Some levels at 812 x 375, the sticker book, changing the age, playing again, and going from Number Island to each of the other two stories. For ages 3-4 levels were only opened, not played to the end.
 

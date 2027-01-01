@@ -31,7 +31,7 @@
 | 飞行课的星星数、送上高塔的光、多近算接到 | [src/magic/flight.ts](../src/magic/flight.ts) | `FLY_STARS`，10；`FLY_LIGHTS`，6；`CATCH`，74，越大越容易 |
 | 找影子：多近、停多久、多久后帮忙 | [src/magic/night.ts](../src/magic/night.ts) | `NEAR`，100，越大越容易；`LOOK`，600 毫秒；`HELP`，9,000 毫秒 |
 | 星星糖总数、贴纸需要几颗 | [src/magic/story.ts](../src/magic/story.ts) | `STAR_TOTAL`，20（同时在 [layout.ts](../src/magic/layout.ts) 的 `STARS` 里加位置）；`STAR_GOAL`，12 |
-| 数字岛：每关题数、贴纸需要几颗星星 | [src/math/questions.ts](../src/math/questions.ts)、[src/math/story.ts](../src/math/story.ts) | `QUESTIONS_PER_LEVEL`，4；`QUESTIONS_IN_MIX`，6；`STAR_STICKER`，60 |
+| 数字岛：每关有哪些难度、贴纸需要几颗星星 | [src/math/questions.ts](../src/math/questions.ts)、[src/math/story.ts](../src/math/story.ts) | `CLIMB` 和 `CLIMB_IN_MIX`，每题一个难度；`CHALLENGES`，3；`STAR_STICKER`，60 |
 | 图片 | [src/game/art.ts](../src/game/art.ts) | 把某一项换成自己的 SVG；在 `/samples/pictures.html` 看全部图片，用 `?q=pig&k=2` 只看一部分（名字、放大倍数） |
 
 ## 部署到 GitHub Pages
