@@ -11,10 +11,12 @@ Small browser games for young children, in Chinese or English. All pictures, dia
 | The Three Little Pigs | An otter helps three pigs build their houses and finds out why the wolf blows them down. A traditional folk tale | Complete |
 | The Cloud School | A little fox learns magic at a school on the clouds. Our own story | Complete |
 | Number Island | A math adventure: a hamster solves number puzzles on 5 islands and finds the pearls of the lighthouse. Our own story | Complete |
+| The Number Express | Math for grades 1 to 6: a red panda drives a little train to 6 stations. Every lesson has a story, an explanation on the blackboard and questions. Our own story | Complete |
 
 - The Three Little Pigs: a small riddle, a different game in every chapter, a side quest, 20 candies, 7 stickers
 - The Cloud School: tickling a sleepy gate, drawing magic signs with a finger, cooking a bubble potion by counting, flying a broom, finding shadows with a light, a big signal of song or rainbow, runaway teacups, 20 star candies, 8 stickers
 - Number Island: 25 levels with 20 kinds of questions (counting, shapes, sums, measuring, logic), for 3-4, 5-6 or 7-8 years, 75 stars, 7 stickers
+- The Number Express: 30 lessons and 6 mixed tests, questions made by chance, a worked explanation after two mistakes, 108 stars, 8 stickers
 - Nobody can lose. No arrows: bubbles show who is waiting, and a bird or a glowing leaf shows the way
 - Up to 6 player accounts on one device, each with its own automatic save for every story
 - Optional cloud saves: each player has a name and password and can go on playing on any computer ([setup](docs/cloud-setup.md))
@@ -44,6 +46,7 @@ Open http://localhost:5180.
 | Game rules: The Three Little Pigs | [docs/game-rules.md](docs/game-rules.md) |
 | Game rules and story outline: The Cloud School | [docs/magic-school.md](docs/magic-school.md) |
 | Number Island: story, levels, questions | [docs/number-island.md](docs/number-island.md) |
+| The Number Express: story, lessons, questions | [docs/number-express.md](docs/number-express.md) |
 | Accounts and save data | [docs/save-data.md](docs/save-data.md) |
 | Cloud players: API, database, sync | [docs/cloud.md](docs/cloud.md) |
 | Turning on cloud saves, step by step | [docs/cloud-setup.md](docs/cloud-setup.md) |

@@ -2,7 +2,7 @@
 
 # 游戏规则：三只小猪
 
-第二个故事的规则见[魔法学校](magic-school.zh-CN.md)，第三个故事见[数字岛大冒险](number-island.zh-CN.md)。
+第二个故事的规则见[魔法学校](magic-school.zh-CN.md)，第三个故事见[数字岛大冒险](number-island.zh-CN.md)，第四个故事见[数学列车](number-express.zh-CN.md)。
 
 源码：[src/core/story.ts](../src/core/story.ts)、[src/game/WorldScene.ts](../src/game/WorldScene.ts)、[src/ui/games.ts](../src/ui/games.ts)。
 

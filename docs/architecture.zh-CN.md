@@ -6,7 +6,7 @@
 flowchart LR
   UI[HTML 界面 src/ui] --> Main[src/main.ts]
   Main --> Game[Phaser 场景 src/game、src/magic]
-  Main --> Page[数字岛 src/math，普通网页]
+  Main --> Page[普通网页：数字岛 src/math，数学列车 src/train]
   Page --> UI
   Page --> Session
   Game --> UI
@@ -83,6 +83,13 @@ flowchart LR
 | [src/math/IslandMap.ts](../src/math/IslandMap.ts) | 小岛地图、年龄、成绩、剧情 |
 | [src/math/pictures.ts](../src/math/pictures.ts) | 数字岛的 SVG 画面 |
 | [src/math/math.css](../src/math/math.css) | 数字岛的样式 |
+| [src/train/story.ts](../src/train/story.ts) | 数学列车：站点、星星、存档类型、修复、合并 |
+| [src/train/lessons](../src/train/lessons) | 30 课的故事、讲解和出题规则；不含网页代码 |
+| [src/train/lesson.ts](../src/train/lesson.ts) | 一课和一道题由什么组成 |
+| [src/train/board.ts](../src/train/board.ts) | 黑板上的图，输出 SVG 文字；不含网页代码 |
+| [src/train/play.ts](../src/train/play.ts) | 屏幕上的一课：黑板、题目、数字键盘 |
+| [src/train/TrainMap.ts](../src/train/TrainMap.ts) | 车厢、车站、成绩、剧情 |
+| [src/train/tale.ts](../src/train/tale.ts)、[pictures.ts](../src/train/pictures.ts)、[train.css](../src/train/train.css) | 故事文字、SVG 画面、样式 |
 | [src/ui/ui.ts](../src/ui/ui.ts) | HTML 界面：任务栏、对话、菜单 |
 | [src/ui/stories.ts](../src/ui/stories.ts) | `STORIES`：每个故事的名字、封面、任务、糖果和贴纸；选故事的页面 |
 | [src/ui/games.ts](../src/ui/games.ts) | 绘本页面和小游戏：砖头图案、关门窗、煮汤 |
@@ -101,6 +108,10 @@ flowchart LR
   C -->|pigs| W[WorldScene]
   C -->|magic| M[MagicScene]
   C -->|math| I[IslandMap]
+  C -->|train| E[TrainMap]
+  E -->|一课| B[playStop]
+  B --> E
+  E -->|菜单：换一个故事| C
   I -->|一关| Q[playLevel]
   Q --> I
   I -->|菜单：换一个故事| C
@@ -115,7 +126,7 @@ flowchart LR
   C -->|换一个玩家| T
 ```
 
-**增加一个故事：** 写好规则和存档类型，在 [progress.ts](../src/core/progress.ts) 的 `Progress` 里加上它的部分，在 `STORIES` 里加一项，写一个继承 `WalkScene` 的场景，并把场景加到 [main.ts](../src/main.ts) 的 `SCENES`。不用 Phaser 的故事在那里有自己的启动函数，例如 `startIslands`；它的图片在 [art.ts](../src/game/art.ts) 里标上 `page`，就不会为它们生成 canvas。类型检查会指出还缺哪些地方。只有现有部分换了位置时，才提高 `PROGRESS_VERSION`。
+**增加一个故事：** 写好规则和存档类型，在 [progress.ts](../src/core/progress.ts) 的 `Progress` 里加上它的部分，在 `STORIES` 里加一项，写一个继承 `WalkScene` 的场景，并把场景加到 [main.ts](../src/main.ts) 的 `SCENES`。不用 Phaser 的故事加到那里的 `PAGES`，例如 `IslandMap` 和 `TrainMap`；它的图片在 [art.ts](../src/game/art.ts) 里标上 `page`，就不会为它们生成 canvas。类型检查会指出还缺哪些地方。只有现有部分换了位置时，才提高 `PROGRESS_VERSION`。
 
 ## 捡东西的流程
 

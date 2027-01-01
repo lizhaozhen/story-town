@@ -6,7 +6,7 @@ English | [中文](architecture.zh-CN.md)
 flowchart LR
   UI[HTML interface src/ui] --> Main[src/main.ts]
   Main --> Game[Phaser scenes src/game, src/magic]
-  Main --> Page[Number Island src/math, a page]
+  Main --> Page[Pages: Number Island src/math, The Number Express src/train]
   Page --> UI
   Page --> Session
   Game --> UI
@@ -83,6 +83,13 @@ Everything runs in the browser. Without cloud saves there are no network calls a
 | [src/math/IslandMap.ts](../src/math/IslandMap.ts) | Map of the islands, age, results, story scenes |
 | [src/math/pictures.ts](../src/math/pictures.ts) | SVG drawings of Number Island |
 | [src/math/math.css](../src/math/math.css) | Styles of Number Island |
+| [src/train/story.ts](../src/train/story.ts) | The Number Express: stops, stars, save type, repair, merging |
+| [src/train/lessons](../src/train/lessons) | The 30 lessons: story, explanation and question maker of each; no page code |
+| [src/train/lesson.ts](../src/train/lesson.ts) | What a lesson and a question are made of |
+| [src/train/board.ts](../src/train/board.ts) | Blackboard drawings as SVG text; no page code |
+| [src/train/play.ts](../src/train/play.ts) | One stop on the screen: blackboard, questions, number pad |
+| [src/train/TrainMap.ts](../src/train/TrainMap.ts) | Carriages, stations, results, story scenes |
+| [src/train/tale.ts](../src/train/tale.ts), [pictures.ts](../src/train/pictures.ts), [train.css](../src/train/train.css) | Story text, SVG drawings, styles |
 | [src/ui/ui.ts](../src/ui/ui.ts) | HTML interface: task bar, dialogue, menus |
 | [src/ui/stories.ts](../src/ui/stories.ts) | `STORIES`: title, cover, task, candies and stickers of each story; the chooser page |
 | [src/ui/games.ts](../src/ui/games.ts) | Picture-book pages and the small games: brick patterns, windows, soup |
@@ -101,6 +108,10 @@ flowchart LR
   C -->|pigs| W[WorldScene]
   C -->|magic| M[MagicScene]
   C -->|math| I[IslandMap]
+  C -->|train| E[TrainMap]
+  E -->|a stop| B[playStop]
+  B --> E
+  E -->|menu: another story| C
   I -->|a level| Q[playLevel]
   Q --> I
   I -->|menu: another story| C
@@ -115,7 +126,7 @@ flowchart LR
   C -->|another player| T
 ```
 
-**Adding a story:** write its rules and save type, add its part to `Progress` in [progress.ts](../src/core/progress.ts), an entry to `STORIES`, a scene that extends `WalkScene`, and that scene to `SCENES` in [main.ts](../src/main.ts). A story without Phaser gets its own start function there, like `startIslands`; its pictures are marked `page` in [art.ts](../src/game/art.ts), so no canvases are made for them. The type check names the places that are still missing. Raise `PROGRESS_VERSION` only if existing parts change their place.
+**Adding a story:** write its rules and save type, add its part to `Progress` in [progress.ts](../src/core/progress.ts), an entry to `STORIES`, a scene that extends `WalkScene`, and that scene to `SCENES` in [main.ts](../src/main.ts). A story without Phaser is added to `PAGES` there, like `IslandMap` and `TrainMap`; its pictures are marked `page` in [art.ts](../src/game/art.ts), so no canvases are made for them. The type check names the places that are still missing. Raise `PROGRESS_VERSION` only if existing parts change their place.
 
 ## Picking something up
 

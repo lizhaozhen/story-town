@@ -15,11 +15,12 @@ import { MagicScene } from './magic/MagicScene';
 import { NightScene } from './magic/NightScene';
 import { SignalScene } from './magic/SignalScene';
 import { IslandMap } from './math/IslandMap';
+import { TrainMap } from './train/TrainMap';
 import { showAccounts } from './ui/accounts';
 import { Hud, button, fatal, modal, root } from './ui/ui';
 import { h } from './ui/dom';
 import { loadLanguage } from './ui/language';
-import { STORIES, showStories } from './ui/stories';
+import { STORIES, showStories, type StoryInfo } from './ui/stories';
 
 function openStorage(): Storage | null {
   try { return window.localStorage; } catch { return null; }
@@ -34,13 +35,14 @@ const cloud = VITE_CLOUD_URL && VITE_CLOUD_KEY ? new Cloud(VITE_CLOUD_URL.replac
 const pictures = renderArt();
 const dpr = Math.min(window.devicePixelRatio || 1, ART_SCALE);
 let game: Phaser.Game | null = null;
-/** Number Island is a page, not a Phaser game. */
-let islands: IslandMap | null = null;
+/** Number Island and The Number Express are pages, not Phaser games. */
+let page: IslandMap | TrainMap | null = null;
+const PAGES = { math: IslandMap, train: TrainMap };
 let sync: CloudSync | null = null;
 /** Shows the state of the cloud while a story is open. */
 let showCloud: ((s: SyncStatus) => void) | null = null;
 /** The first scene of a story is the map. */
-const SCENES: Record<Exclude<GameId, 'math'>, { map: string; all: (new () => Phaser.Scene)[] }> = { pigs: { map: 'World', all: [WorldScene, BuildScene] }, magic: { map: 'Magic', all: [MagicScene, FlyScene, NightScene, SignalScene] } };
+const SCENES: Record<Exclude<GameId, keyof typeof PAGES>, { map: string; all: (new () => Phaser.Scene)[] }> = { pigs: { map: 'World', all: [WorldScene, BuildScene] }, magic: { map: 'Magic', all: [MagicScene, FlyScene, NightScene, SignalScene] } };
 let leaving = false;
 
 const size = () => [Math.round(window.innerWidth * dpr), Math.round(window.innerHeight * dpr)] as const;
@@ -51,8 +53,8 @@ const title = () => showAccounts({ store, cloud, play });
 function stopStory() {
   game?.destroy(true);
   game = null;
-  islands?.destroy();
-  islands = null;
+  page?.destroy();
+  page = null;
   showCloud = null;
 }
 
@@ -112,7 +114,7 @@ function play(account: Account) {
 
 function choose(account: Account, session: Session) {
   stopStory();
-  showStories(account, session.progress, { play: (id) => void (id === 'math' ? startIslands(account, session) : start(account, session, id)), leave: () => void leave() });
+  showStories(account, session.progress, { play: (id) => void (id === 'math' || id === 'train' ? startPage(account, session, id) : start(account, session, id)), leave: () => void leave() });
 }
 
 /** Shows the state of the cloud, and every change of the save, in the bar at the top. */
@@ -126,20 +128,21 @@ function connect<K extends GameId>(session: Session, id: K, bar: Hud<Progress[K]
   bar.update(mine.save);
 }
 
-function startIslands(account: Account, session: Session) {
+function startPage<K extends keyof typeof PAGES>(account: Account, session: Session, id: K) {
   root().replaceChildren();
-  const mine = session.game('math');
-  const bar = new Hud(account, STORIES.math, {
-    hint: () => islands?.find(),
-    language: () => islands?.draw(),
+  const mine = session.game(id), story = STORIES[id] as StoryInfo<Progress[K]>;
+  const bar = new Hud(account, story, {
+    hint: () => page?.find(),
+    language: () => page?.draw(),
     leave: () => void leave(),
     stories: () => choose(account, session),
     exportCode: () => store.exportCode(account.id),
-    replay: () => { void mine.set(STORIES.math.replay(mine.save)); islands?.replay(); },
+    replay: () => { void mine.set(story.replay(mine.save)); page?.replay(); },
   });
-  connect(session, 'math', bar, () => islands?.draw());
-  islands = new IslandMap(document.getElementById('game')!, mine, bar);
-  if (import.meta.env.DEV) Object.assign(window, { __town: { islands, session, store, sync } });
+  connect(session, id, bar, () => page?.draw());
+  const Page = PAGES[id] as unknown as new (host: HTMLElement, session: typeof mine, bar: Hud<Progress[K]>) => IslandMap | TrainMap;
+  page = new Page(document.getElementById('game')!, mine, bar);
+  if (import.meta.env.DEV) Object.assign(window, { __town: { page, session, store, sync } });
 }
 
 async function start<K extends keyof typeof SCENES>(account: Account, session: Session, id: K) {

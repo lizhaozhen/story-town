@@ -6,6 +6,8 @@ import * as S from '../core/story';
 import * as M from '../magic/story';
 import * as I from '../math/story';
 import { FRIENDS } from '../math/tale';
+import * as T from '../train/story';
+import { FRIENDS as HOSTS } from '../train/tale';
 import { h } from './dom';
 import { otherLanguage, switchLanguage } from './language';
 import { hush, sfx } from './sound';
@@ -106,11 +108,29 @@ export const STORIES: { [K in GameId]: StoryInfo<Progress[K]> } = {
     again: () => t('光珠又不见了，从第 1 关重新出发。贴纸和星星会留着。', 'The pearls are lost again, and you start at level 1. Stickers and stars stay.'),
     help: () => t('看看下一关在哪里', 'Show the next level'),
   },
+  train: {
+    title: () => t('数学列车', 'The Number Express'),
+    about: () => t('小学 1 到 6 年级：听故事，看讲解，做练习', 'Grades 1 to 6: stories, lessons and practice'),
+    cover: { back: 'station-0', art: ['bunny', 'chestnut-wave', 'toot'] },
+    objective: T.trainObjective,
+    icon: (s) => (T.lamps(s) === T.GRADES ? (s.ended ? 'fuzzy-happy' : 'fuzzy') : HOSTS[s.grade ?? 0]),
+    candy: 'sky-star',
+    candies: (s) => ({ have: T.starSum(s), total: T.STAR_SUM }),
+    stickers: () => [
+      ...T.TRAIN_STICKERS.slice(0, T.GRADES).map((id, g) => ({ id, art: HOSTS[g], name: T.stationName(g), how: t(`点亮${T.stationName(g)}的信号灯`, `Light the lamp of ${T.stationName(g)}`) })),
+      { id: 'rainbow', art: 'fuzzy-happy', name: t('雾散了', 'The fog is gone'), how: t('点亮 6 盏灯，讲给糊糊听', 'Light all 6 lamps and help Fuzzy understand') },
+      { id: 'stars', art: 'sky-star', name: t('小小数学家', 'Little mathematician'), how: t(`得到 ${T.STAR_STICKER} 颗星星`, `Collect ${T.STAR_STICKER} stars`) },
+    ],
+    earned: (s) => s.stickers,
+    replay: T.replayTrain,
+    again: () => t('雾又回来了，六盏信号灯要重新点亮。贴纸和星星会留着。', 'The fog is back, and all six lamps must be lit again. Stickers and stars stay.'),
+    help: () => t('看看接下来学什么', 'Show what comes next'),
+  },
 };
 export const STORY_IDS = Object.keys(STORIES) as GameId[];
 
-export const STICKER_TOTAL = S.STICKERS.length + M.MAGIC_STICKERS.length + I.MATH_STICKERS.length;
-export const stickerCount = (p: Progress) => p.pigs.stickers.length + p.magic.stickers.length + p.math.stickers.length;
+export const STICKER_TOTAL = S.STICKERS.length + M.MAGIC_STICKERS.length + I.MATH_STICKERS.length + T.TRAIN_STICKERS.length;
+export const stickerCount = (p: Progress) => p.pigs.stickers.length + p.magic.stickers.length + p.math.stickers.length + p.train.stickers.length;
 
 /** Which story today? */
 export function showStories(account: Account, progress: Progress, actions: { play: (id: GameId) => void; leave: () => void }): void {
