@@ -2,7 +2,7 @@
 .express { position: absolute; inset: 0; overflow: hidden auto; touch-action: pan-x pan-y; background: #b9a58c; --g: #c9582c; --gd: #8f3616; }
 .grade-0 { --g: #c8402f; --gd: #85241a; } .grade-1 { --g: #a8641c; --gd: #6f3f0e; } .grade-2 { --g: #2f6fae; --gd: #1c466f; } .grade-3 { --g: #2a7f86; --gd: #174f54; } .grade-4 { --g: #6a52ac; --gd: #423071; } .grade-5 { --g: #333d8c; --gd: #1c2359; }
 .express .scenery { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
-.express .inner { position: relative; display: grid; gap: 14px; align-content: start; justify-items: center; min-height: 100%; padding: 80px 16px 40px; }
+.express .inner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; justify-items: center; min-height: 100%; padding: 80px 16px 40px; }
 .carriages { display: flex; align-items: flex-end; gap: 10px; width: max-content; max-width: 100%; padding: 6px 4px 20px; overflow: auto hidden; scrollbar-width: none; }
 .carriages .engine { flex: none; height: 92px; margin: 0 -2px -14px 0; }
 .carriage { position: relative; flex: none; display: grid; justify-items: start; align-content: center; width: 138px; height: 72px; padding: 12px 10px 0 12px; border: 0; border-radius: 14px 14px 6px 6px; background: var(--g); color: #fff; text-align: left; box-shadow: 0 9px 0 -3px #2b2f42, 0 0 0 3px #fff6e2 inset; }
